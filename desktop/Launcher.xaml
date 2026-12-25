@@ -1,0 +1,90 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{DynamicResource Paper}" TextElement.Foreground="{DynamicResource Ink}" TextElement.FontFamily="Microsoft YaHei UI" TextElement.FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <Grid.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource Soft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="Padding" Value="14,9"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#D68823"/><Setter TargetName="Box" Property="BorderThickness" Value="2"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value="0.78"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Padding" Value="12,6"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+        <Border Name="Choice" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Choice" Property="Background" Value="{DynamicResource Banner}"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+        <Grid>
+          <Border Name="Field" Background="{DynamicResource Soft}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9">
+            <DockPanel Margin="12,0"><Path DockPanel.Dock="Right" Data="M0,0 L5,5 L10,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" VerticalAlignment="Center"/>
+              <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"/></DockPanel>
+          </Border>
+          <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
+          </ToggleButton>
+          <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" Focusable="False" AllowsTransparency="True">
+            <Border MinWidth="{TemplateBinding ActualWidth}" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="7" Padding="2">
+              <ScrollViewer MaxHeight="220"><ItemsPresenter/></ScrollViewer>
+            </Border>
+          </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+          <Trigger Property="IsFocused" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="#D68823"/><Setter TargetName="Field" Property="BorderThickness" Value="2"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Field" Property="Opacity" Value="0.55"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="13"/></Style>
+  </Grid.Resources>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Border Background="{DynamicResource Banner}" Padding="23,18">
+    <DockPanel>
+      <Image Name="Globe" Width="54" Height="58" Margin="0,0,13,0"/>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Ellipse Name="Light" Width="9" Height="9" Margin="4,0,7,0" Fill="#BF8B35"/><TextBlock Name="Status" FontSize="13" Text="服务未启动"/>
+      </StackPanel>
+      <StackPanel VerticalAlignment="Center"><TextBlock FontSize="22" FontWeight="Bold" Text="星布谷地 · 资源地图"/><TextBlock Name="Snapshot" Style="{StaticResource Caption}" Margin="0,4,0,0" Text="启动服务后即可打开地图"/></StackPanel>
+    </DockPanel>
+  </Border>
+  <ScrollViewer Grid.Row="1" Name="Home" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="26,21,26,14">
+      <Button Name="OpenMap" Background="#116D60" BorderBrush="#116D60" Foreground="White" FontWeight="Bold" FontSize="17" Padding="10,13" ToolTip="在默认浏览器中打开本地资源地图">
+        <StackPanel Orientation="Horizontal"><Path Width="22" Height="21" Stretch="Fill" Margin="0,1,11,0" Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M1,5 L8,2 16,5 23,2 23,19 16,22 8,19 1,22 Z M8,2 V19 M16,5 V22"/><TextBlock Text="打开资源地图"/></StackPanel>
+      </Button>
+      <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="100"/></Grid.ColumnDefinitions>
+        <Button Name="Once" Content="单次抓取" Margin="0,0,10,0"/><Button Name="Auto" Content="持续抓取" Grid.Column="1" Margin="0,0,10,0"/>
+        <ComboBox Name="Interval" Grid.Column="2" Padding="10,6" VerticalContentAlignment="Center" AutomationProperties.Name="持续抓取间隔"/>
+      </Grid>
+      <TextBlock Name="Info" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="1,11,0,0" LineHeight="20"/>
+      <Border Height="1" Background="{DynamicResource Line}" Margin="0,18,0,16"/>
+      <Button Name="Collection" Padding="0" ToolTip="打开万象收藏" AutomationProperties.Name="万象收藏">
+        <Button.Template><ControlTemplate TargetType="Button">
+          <Border Name="Edge" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource Line}" Background="{DynamicResource Soft}"><ContentPresenter/></Border>
+          <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#D68823"/></Trigger></ControlTemplate.Triggers>
+        </ControlTemplate></Button.Template>
+        <Grid Height="104"><Grid.ColumnDefinitions><ColumnDefinition Width="142"/><ColumnDefinition/><ColumnDefinition Width="37"/></Grid.ColumnDefinitions>
+          <Image Name="CollectionPreview" Width="136" Height="94" Stretch="UniformToFill" Margin="7,0,0,0"><Image.Clip><RectangleGeometry Rect="0,0,136,94" RadiusX="8" RadiusY="8"/></Image.Clip></Image>
+          <StackPanel Grid.Column="1" Margin="17,0,0,0" VerticalAlignment="Center"><TextBlock Text="万象收藏" FontWeight="Bold" FontSize="21"/><TextBlock Style="{StaticResource Caption}" Text="植物、家具、服饰、杂物" Margin="0,6,0,0"/><TextBlock Style="{StaticResource Caption}" Text="生物、菜肴与友邻图鉴"/></StackPanel>
+          <Path Grid.Column="2" VerticalAlignment="Center" Stroke="{DynamicResource Accent}" StrokeThickness="3" Data="M8,2 L16,10 8,18"/>
+        </Grid>
+      </Button>
+      <TextBlock Style="{StaticResource Caption}" Text="抓取会读取游戏进程快照，可能违反游戏规则并带来账号风险。" TextWrapping="Wrap" Margin="1,16,0,0"/>
+    </StackPanel>
+  </ScrollViewer>
+  <Border Grid.Row="2" Padding="24,11" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}">
+    <DockPanel><Button DockPanel.Dock="Right" Name="Service" Content="启动服务" Padding="12,6"/><Button DockPanel.Dock="Right" Name="Theme" Content="夜间模式" Margin="0,0,10,0" Padding="12,6"/><TextBlock VerticalAlignment="Center" Style="{StaticResource Caption}" Text="v1.3.5  ·  非官方工具，仅限非商业使用" TextWrapping="Wrap"/></DockPanel>
+  </Border>
+</Grid>

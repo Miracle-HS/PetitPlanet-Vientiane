@@ -1,0 +1,6 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      Background="#FCF7E7" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+  <Canvas Name="Viewport" Background="Transparent" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Image Name="Picture" IsHitTestVisible="False" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+  </Canvas>
+</Grid>

@@ -1,0 +1,2795 @@
+{
+ "三色锦鲤": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-001"
+ },
+ "草鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-002"
+ },
+ "虹鳟": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-003"
+ },
+ "斑腰单孔鲀": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-004"
+ },
+ "金球鲀": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-005"
+ },
+ "食蚊鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-006"
+ },
+ "一眉道人鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-007"
+ },
+ "红月雷龙": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-008"
+ },
+ "红纹刺鳅": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-009"
+ },
+ "玫瑰鿕": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-010"
+ },
+ "太阳鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-011"
+ },
+ "青鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-012"
+ },
+ "青鳉": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-013"
+ },
+ "阴影钝鲈": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-014"
+ },
+ "白云金丝鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-015"
+ },
+ "哲罗鲑": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-016"
+ },
+ "金鳟": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-017"
+ },
+ "红鲑": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-018"
+ },
+ "罗非鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-019"
+ },
+ "彩虹鲷": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-020"
+ },
+ "黄金鳉": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-021"
+ },
+ "青竹鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-022"
+ },
+ "小盾鳢": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-023"
+ },
+ "香鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-024"
+ },
+ "水虎鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-025"
+ },
+ "红绿灯鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-026"
+ },
+ "地图鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-027"
+ },
+ "暗雷龙": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-028"
+ },
+ "黑珍珠鱂": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-029"
+ },
+ "帝王三间鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-030"
+ },
+ "草绳恐龙鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-031"
+ },
+ "蓝翼蓝珍珠": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-032"
+ },
+ "暴君银板": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-033"
+ },
+ "红钻吸鳅": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-034"
+ },
+ "蛇仔鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-035"
+ },
+ "鹿斑浅黄锦鲤": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-036"
+ },
+ "马口鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-037"
+ },
+ "彩石暗鳑鲏": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-038"
+ },
+ "费氏舌鳎": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-039"
+ },
+ "彩虹雷龙": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-040"
+ },
+ "蓝刀鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-041"
+ },
+ "亚东鲑": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-042"
+ },
+ "红纹鳜": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-043"
+ },
+ "花鳅": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-044"
+ },
+ "淡黑镊丽鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-045"
+ },
+ "七彩水晶旗": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-046"
+ },
+ "电光毒药灯": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-047"
+ },
+ "红杉鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-048"
+ },
+ "金翅雀鲷": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-049"
+ },
+ "青衣鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-050"
+ },
+ "银鲳": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-051"
+ },
+ "花尾燕魟": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-052"
+ },
+ "蓝唐王鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-053"
+ },
+ "宅泥鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-054"
+ },
+ "黑带软棘鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-055"
+ },
+ "月亮鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-056"
+ },
+ "松毬鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-057"
+ },
+ "主刺盖鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-058"
+ },
+ "大黄鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-059"
+ },
+ "沙丁鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-060"
+ },
+ "花鮨": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-061"
+ },
+ "烛光鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-062"
+ },
+ "黄身海猪鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-063"
+ },
+ "美丽月蝶鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-064"
+ },
+ "蓝带荷包鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-065"
+ },
+ "红薄荷神仙鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-066"
+ },
+ "鲑鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-067"
+ },
+ "小黄鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-068"
+ },
+ "青点鹦嘴鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-069"
+ },
+ "横带唇鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-070"
+ },
+ "甲尻鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-071"
+ },
+ "豹纹魟": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-072"
+ },
+ "蓝刺尾鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-073"
+ },
+ "鳀鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-074"
+ },
+ "革鲹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-075"
+ },
+ "黄金鲽鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-076"
+ },
+ "红点石斑鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-077"
+ },
+ "四线拉隆鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-078"
+ },
+ "黄鳍金枪鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-079"
+ },
+ "虹彩鹦嘴鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-080"
+ },
+ "鞭尾魟": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-081"
+ },
+ "箱鲀": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-082"
+ },
+ "遮目鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-083"
+ },
+ "小丑鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-084"
+ },
+ "双带狐狸鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-085"
+ },
+ "蓝鳍金枪鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-086"
+ },
+ "香拟花鮨": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-087"
+ },
+ "皇帝星斑": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-088"
+ },
+ "弓纹刺盖鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-089"
+ },
+ "大牙斑鲆": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-090"
+ },
+ "角鳎": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-091"
+ },
+ "彩石鳑鲏": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-093"
+ },
+ "大马哈鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-094"
+ },
+ "池沼公鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-095"
+ },
+ "鳇鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-096"
+ },
+ "巨骨舌鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-097"
+ },
+ "樱鳟": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-098"
+ },
+ "翡翠斑马鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-099"
+ },
+ "银鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-100"
+ },
+ "暗纹东方鲀": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-101"
+ },
+ "鲫鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-102"
+ },
+ "鳄雀鳝": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-103"
+ },
+ "彩虹鱥": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-104"
+ },
+ "闪光银板": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-105"
+ },
+ "糖果斑点鳅": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-106"
+ },
+ "淡红墨头鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-107"
+ },
+ "薄荷炫彩灯鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-108"
+ },
+ "伯氏妊丽鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-109"
+ },
+ "雪丽旗鳉": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-110"
+ },
+ "带纹狗鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-111"
+ },
+ "写鲤": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-112"
+ },
+ "黑鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-113"
+ },
+ "银龙鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-114"
+ },
+ "多鳞沙粒魟": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-115"
+ },
+ "白斑狗鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-116"
+ },
+ "黑斑狗鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-117"
+ },
+ "大头蚓鳗": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-118"
+ },
+ "红衫鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-119"
+ },
+ "黄金蝶鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-120"
+ },
+ "多宝鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-121"
+ },
+ "鳕鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-122"
+ },
+ "虎河鲀": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-123"
+ },
+ "彩虹仙女龙鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-124"
+ },
+ "小鳞犬牙鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-125"
+ },
+ "海草龙鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-126"
+ },
+ "黄脚立": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-127"
+ },
+ "赤魟": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-128"
+ },
+ "云纹蛇鳝": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-129"
+ },
+ "翻车鲀": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-130"
+ },
+ "东星斑": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-131"
+ },
+ "角扳机鲀": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-132"
+ },
+ "老虎斑": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-133"
+ },
+ "帝王鲑": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-134"
+ },
+ "真多棘鳞鲀": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-135"
+ },
+ "半光密光鳃鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-136"
+ },
+ "狮鲆": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-137"
+ },
+ "豹鳎": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-138"
+ },
+ "蓝斑条尾魟": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-139"
+ },
+ "黑斑条尾魟": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-140"
+ },
+ "孔雀鲆": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-141"
+ },
+ "黑鲔": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-142"
+ },
+ "黄金突额隆头鱼": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "鱼类",
+  "id": "fish-143"
+ },
+ "花": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-144"
+ },
+ "红鲜": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-145"
+ },
+ "花尾燕缸": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-146"
+ },
+ "巨骨香鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-147"
+ },
+ "赤缸": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-148"
+ },
+ "青鲜": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-149"
+ },
+ "彩虹同": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-150"
+ },
+ "赤虹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-151"
+ },
+ "翻车鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-152"
+ },
+ "化鳅": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-153"
+ },
+ "鲤鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-154"
+ },
+ "鲜鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-155"
+ },
+ "云纹蛇鲜": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-156"
+ },
+ "彩石鱼钱": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-157"
+ },
+ "虹鲜": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-158"
+ },
+ "彩石镑钱": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-159"
+ },
+ "东星班": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-160"
+ },
+ "日云金丝鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-161"
+ },
+ "青点鹦路鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-694"
+ },
+ "化尾燕饶": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-695"
+ },
+ "樱": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-696"
+ },
+ "翻车魨": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-697"
+ },
+ "吴郭鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-698"
+ },
+ "钙鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-699"
+ },
+ "大头蚌鳗": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-700"
+ },
+ "本本": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-701"
+ },
+ "樱鲜": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-702"
+ },
+ "content=": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-703"
+ },
+ "多鳞沙粒虹": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "鱼类",
+  "id": "fish-704"
+ },
+ "金黄突额隆头鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-705"
+ },
+ "双市狐猩鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-706"
+ },
+ "赤紅": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-707"
+ },
+ "红纹鳅": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-708"
+ },
+ "伦尾燕饶": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-709"
+ },
+ "香拟花鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-710"
+ },
+ "多鳞沙粒饶": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-711"
+ },
+ "美丽月鲽鱼": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "鱼类",
+  "id": "fish-712"
+ },
+ "独角仙": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-001"
+ },
+ "步甲虫": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-002"
+ },
+ "虎斑蝶": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-003"
+ },
+ "螳螂": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-004"
+ },
+ "兰花螳螂": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-005"
+ },
+ "晓褐蜻": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-006"
+ },
+ "蜜蜂": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-007"
+ },
+ "虎纹剑尾凤蝶": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-008"
+ },
+ "夹竹桃天蛾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-009"
+ },
+ "蚕蛾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-010"
+ },
+ "萤火虫": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-011"
+ },
+ "绿萝花金龟": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-012"
+ },
+ "弧丽金龟": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-013"
+ },
+ "鹤顶粉蝶": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-014"
+ },
+ "琉璃小灰蝶": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-015"
+ },
+ "红天蛾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-016"
+ },
+ "黑丽翅蜻": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-017"
+ },
+ "青带凤蝶": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-018"
+ },
+ "咖啡透翅天蛾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-019"
+ },
+ "麋鹿鬼艳锹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-020"
+ },
+ "彩艳吉丁虫": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-021"
+ },
+ "疆星步甲": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-022"
+ },
+ "曙凤蝶": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-023"
+ },
+ "电蛱蝶": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-024"
+ },
+ "嘉翠蛱蝶": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-025"
+ },
+ "长尾大蚕蛾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-026"
+ },
+ "纱钩蛾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-027"
+ },
+ "报喜斑粉蝶": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-028"
+ },
+ "升天剑凤蝶": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-029"
+ },
+ "绿缘扁角叶甲": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-030"
+ },
+ "黑紫蛱蝶": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-031"
+ },
+ "大黑鳃金龟": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-032"
+ },
+ "六星步甲": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-033"
+ },
+ "光明女神闪蝶": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-034"
+ },
+ "月亮蛾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-035"
+ },
+ "太阳蛾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-036"
+ },
+ "帝王彩吉丁": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-037"
+ },
+ "海角蜜蜂": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-038"
+ },
+ "红裙伪珍蛱蝶": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-039"
+ },
+ "大王花金龟": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-040"
+ },
+ "熊蜂": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-041"
+ },
+ "黄蜻": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-042"
+ },
+ "玉带蜻": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-043"
+ },
+ "甘薯龟花金虫": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-044"
+ },
+ "宽缘窗萤": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-045"
+ },
+ "银目天蚕蛾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-046"
+ },
+ "蜂鸟鹰蛾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-047"
+ },
+ "桃红颈天牛": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-048"
+ },
+ "天蓝豆娘": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-049"
+ },
+ "蜜罐蚁": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-050"
+ },
+ "收获蚁": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-051"
+ },
+ "花园葱蜗牛": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-052"
+ },
+ "豹纹守宫": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-053"
+ },
+ "气步甲": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-054"
+ },
+ "霸王叶春蜓": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-055"
+ },
+ "两点赤锯锹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-056"
+ },
+ "网丝蛱蝶": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-057"
+ },
+ "茴香凤蝶": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-058"
+ },
+ "荨麻蛱蝶": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-059"
+ },
+ "肥角锹甲": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-060"
+ },
+ "直升机豆娘": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-061"
+ },
+ "蓝大角花金龟": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-062"
+ },
+ "幽灵蛾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-063"
+ },
+ "红星蓝弄蝶": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-064"
+ },
+ "萨维奇锯锹": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-065"
+ },
+ "蜣螂": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-066"
+ },
+ "长喙天蛾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-067"
+ },
+ "绿罗花金龟": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-068"
+ },
+ "猫头鹰环蝶": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-069"
+ },
+ "木星鼠妇": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-070"
+ },
+ "小丑鼠妇": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-071"
+ },
+ "血红环瓢虫": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-072"
+ },
+ "猩红蜻蜓": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-073"
+ },
+ "黑蜂": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-074"
+ },
+ "蛛蜂": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-075"
+ },
+ "雪人鼠妇": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-076"
+ },
+ "矮酸臭蚁": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-077"
+ },
+ "红翡翠球马陆": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-078"
+ },
+ "亮朽木甲": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-079"
+ },
+ "染雪毒蛾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-080"
+ },
+ "青山蜗牛": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-081"
+ },
+ "雪虫": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-082"
+ },
+ "锯角雪萤": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-083"
+ },
+ "姬蓝星天牛": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-084"
+ },
+ "细黄胡蜂": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-085"
+ },
+ "波纹扁角叶甲": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-086"
+ },
+ "臭巨山蚁": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-087"
+ },
+ "白金龟": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-088"
+ },
+ "虎头蜂": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-089"
+ },
+ "酢漿灰蝶": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-090"
+ },
+ "白玉蜗牛": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-091"
+ },
+ "蓝额疏脉蜻": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-092"
+ },
+ "金斑黑花金龟": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-093"
+ },
+ "行军蚁": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-094"
+ },
+ "藤豹大蚕蛾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-095"
+ },
+ "宝绿灰蝶": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-096"
+ },
+ "暴风雪豹纹守宫": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-097"
+ },
+ "有豫纹守宫": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-098"
+ },
+ "收获蚊": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-099"
+ },
+ "鹏纹守宫": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-100"
+ },
+ "锯角雪莹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-101"
+ },
+ "蚕蛾max": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-102"
+ },
+ "准顶粉蝶": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-103"
+ },
+ "红翡浴球马陆": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-104"
+ },
+ "晓福晴": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-105"
+ },
+ "亮朽木四": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-106"
+ },
+ "黑丽翅晴": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-107"
+ },
+ "染雪毒蜂": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-108"
+ },
+ "弧丽金鱼": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-109"
+ },
+ "二一一": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-110"
+ },
+ "猫头应环蝶": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-111"
+ },
+ "青带凤虹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-190"
+ },
+ "蓝大角花金角": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "昆虫",
+  "id": "insect-191"
+ },
+ "萨维奇锯": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-192"
+ },
+ "蜂鸟座蛾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "昆虫",
+  "id": "insect-193"
+ },
+ "宝绿灰昧": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-194"
+ },
+ "蝗师": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "昆虫",
+  "id": "insect-195"
+ },
+ "豆形拳蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-001"
+ },
+ "螯龙虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-002"
+ },
+ "锦绣龙虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-003"
+ },
+ "寄居蟹": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-004"
+ },
+ "虎纹对虾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-005"
+ },
+ "海胆": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-006"
+ },
+ "医生虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-007"
+ },
+ "正直爱洁蟹": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-008"
+ },
+ "心鸟蛤": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-009"
+ },
+ "裸掌盾牌蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-010"
+ },
+ "蓝礼服海胆": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-011"
+ },
+ "皮皮虾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-012"
+ },
+ "绿海胆": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-013"
+ },
+ "杂色龙虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-014"
+ },
+ "珠贝": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-015"
+ },
+ "海神后海鳌虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-016"
+ },
+ "蜜蜂虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-017"
+ },
+ "火焰海胆": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-018"
+ },
+ "蓝巨海菊蛤": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-019"
+ },
+ "密刺盲龙虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-020"
+ },
+ "深海珊瑚蟹": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-021"
+ },
+ "胜利黎明蟹": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-022"
+ },
+ "红纹寄居蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-023"
+ },
+ "六腕辐射海星": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-024"
+ },
+ "彩虹螳螂虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-025"
+ },
+ "青蟹": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-026"
+ },
+ "海燕海星": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-027"
+ },
+ "美人虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-028"
+ },
+ "汉堡贝": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-029"
+ },
+ "红石蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-030"
+ },
+ "玫瑰龙虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-031"
+ },
+ "紫海扇蛤": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-032"
+ },
+ "天使红虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-033"
+ },
+ "海葵岩虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-034"
+ },
+ "机械虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-035"
+ },
+ "女神鸟尾蛤": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-036"
+ },
+ "扁趾寄居蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-037"
+ },
+ "太阳海星": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-038"
+ },
+ "波纹龙虾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-039"
+ },
+ "招潮蟹": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-040"
+ },
+ "梭子蟹": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-041"
+ },
+ "海鳌虾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-042-847faf"
+ },
+ "盘鲍": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-042"
+ },
+ "红斑新岩瓷蟹": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-047"
+ },
+ "海神后海螯虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-048"
+ },
+ "糖果条纹虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-049"
+ },
+ "斑马螳螂虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-050"
+ },
+ "密毛龙虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-051"
+ },
+ "雀尾螳螂虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-052"
+ },
+ "海仙人掌": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-053"
+ },
+ "水晶蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-054"
+ },
+ "掌头海葵": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-055"
+ },
+ "秀丽硬壳寄居蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-056"
+ },
+ "油画海扇蛤": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-057"
+ },
+ "椰子螺": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-058"
+ },
+ "紫礁螯虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-059"
+ },
+ "草莓蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-060"
+ },
+ "美味优游蟹": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-061"
+ },
+ "海螯虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-062"
+ },
+ "海菠萝": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-063"
+ },
+ "蓝龙虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-064"
+ },
+ "竹蛏": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-065"
+ },
+ "博比特虫": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-066"
+ },
+ "十三齿琴虾蛄": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-067"
+ },
+ "骷髅熊猫海鞘": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-068"
+ },
+ "红星梭子蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-069"
+ },
+ "普通黄道蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-070"
+ },
+ "断沟龙虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-071"
+ },
+ "绿岩龙虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-072"
+ },
+ "眼斑龙虾": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-073"
+ },
+ "清白招潮蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-074"
+ },
+ "长矛龙虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-075"
+ },
+ "脊尾齿指虾蛄": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-076"
+ },
+ "白对虾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-077"
+ },
+ "丑招潮蟹": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-078"
+ },
+ "斑蘑海胆": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-079"
+ },
+ "皇金鲍": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-080"
+ },
+ "拥剑梭子蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-081"
+ },
+ "花斑箱蟹": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-082"
+ },
+ "拟海螯虾": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-083"
+ },
+ "猩猩海菊蛤": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-084"
+ },
+ "大王具足虫": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-085"
+ },
+ "肥胖秃头蟹": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-086"
+ },
+ "疙瘩拳蟹": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-087"
+ },
+ "油画海肩蛤": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-088"
+ },
+ "东星刺": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-124"
+ },
+ "萱龙是": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-125"
+ },
+ "海神后海蓝是": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-126"
+ },
+ "美人昨": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-127"
+ },
+ "螯龙虾（你范围给错了）": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-128"
+ },
+ "海神后海莹是": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-129"
+ },
+ "紫礁鳌虾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-130"
+ },
+ "监礼服海胆": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-131"
+ },
+ "花尾燕抽": {
+  "quality": "purple",
+  "level": "rare",
+  "label": "稀有",
+  "category": "海岸生物",
+  "id": "marine-132"
+ },
+ "五龙虾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-133"
+ },
+ "玫现龙虾": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-134"
+ },
+ "眼斑龙是": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-534"
+ },
+ "密刺盲龙昨": {
+  "quality": "gold",
+  "level": "legendary",
+  "label": "传说",
+  "category": "海岸生物",
+  "id": "marine-535"
+ },
+ "海鳌是": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-536"
+ },
+ "寄居包": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-537"
+ },
+ "小洪洪哟": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-538"
+ },
+ "裸掌盾牌角": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-539"
+ },
+ "美人是": {
+  "quality": "white",
+  "level": "common",
+  "label": "普通",
+  "category": "海岸生物",
+  "id": "marine-540"
+ }
+}

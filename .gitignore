@@ -1,0 +1,14 @@
+# AI 工具的本地配置和缓存，不进游戏仓库
+.opencode/
+.specify/
+.tmp-hindsight/
+.impeccable/
+build/
+collection/
+dist/
+icons/
+icons-hd/
+neighbors/
+tests/
+# 编辑器工作区文件
+*.code-workspace

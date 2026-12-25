@@ -1,0 +1,60 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="1120" Height="640" ClipToBounds="True" TextElement.FontFamily="Microsoft YaHei UI" TextElement.FontSize="15" TextElement.Foreground="#453529">
+  <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#F2AE87"/><GradientStop Offset="0.30" Color="#FCF8E8"/><GradientStop Offset="1" Color="#F6F0DA"/></LinearGradientBrush></Grid.Background>
+  <Grid.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#40352E"/><Setter Property="Foreground" Value="#FFFAE3"/>
+      <Setter Property="FontWeight" Value="Bold"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="8,4"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border Name="Frame" CornerRadius="26" BorderBrush="Transparent" BorderThickness="2" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#F5BA45"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#C77810"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value="0.73"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value="0.48"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <DrawingBrush x:Key="Sprig" TileMode="Tile" Viewport="0,0,120,60" ViewportUnits="Absolute" Stretch="None">
+      <DrawingBrush.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="#24FFFFEA" Geometry="M8,35 C-9,18 12,6 17,23 C30,8 46,26 26,36 Q19,41 8,35 Z M16,17 Q13,6 24,4 Q29,14 16,17 Z M69,47 Q75,30 87,39 Q83,52 69,47 Z M74,32 Q55,33 59,18 Q74,17 74,32 Z"/>
+        <GeometryDrawing Brush="#02FFFFFF" Geometry="M0,0 H120 V60 H0 Z"/>
+      </DrawingGroup></DrawingBrush.Drawing>
+    </DrawingBrush>
+  </Grid.Resources>
+  <Path Data="M0,0 H1120 V64 Q920,42 733,67 T304,61 Q100,42 0,68Z" Fill="#EEAE88"/>
+  <Path Data="M0,0 H1120 V64 Q920,42 733,67 T304,61 Q100,42 0,68Z" Fill="{StaticResource Sprig}"/>
+  <Grid Name="Roster">
+    <DockPanel Margin="38,14,104,0" Height="45" VerticalAlignment="Top">
+      <TextBlock FontWeight="Bold" FontSize="24" VerticalAlignment="Center" Text="友邻图鉴" Margin="0,0,25,0"/>
+      <Border DockPanel.Dock="Right" CornerRadius="22" Width="265" Background="#FFFFFAEB" Margin="6,2,0,2" Padding="14,3">
+        <DockPanel><Path DockPanel.Dock="Left" Width="19" Stroke="#725A45" Stretch="Uniform" StrokeThickness="2.6" VerticalAlignment="Center" Margin="0,0,8,0" Data="M8,1 A7,7 0 1 0 8,15 A7,7 0 1 0 8,1 M13,13 L20,20"/>
+          <Button DockPanel.Dock="Right" Name="Erase" Width="27" Height="27" Padding="0" Background="Transparent" ToolTip="清空搜索" AutomationProperties.Name="清空搜索"><Path Data="M0,0 L11,11 M0,11 L11,0" StrokeThickness="2" Stroke="#70503C"/></Button>
+          <Grid><TextBlock Name="SearchHint" Foreground="#76634F" VerticalAlignment="Center" IsHitTestVisible="False" Text="名字、生日、喜爱的礼物"/><TextBox Name="Search" AutomationProperties.Name="搜索友邻、生日和礼物" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"/></Grid>
+        </DockPanel>
+      </Border>
+      <Border Background="#44382C" CornerRadius="22" HorizontalAlignment="Center" Padding="4,3"><StackPanel Name="Regions" Orientation="Horizontal"/></Border>
+    </DockPanel>
+    <UniformGrid Name="Faces" Margin="43,85,43,77" Columns="5" Rows="2"/>
+    <StackPanel Name="NoMatches" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed"><TextBlock Name="EmptyLabel" FontSize="21" FontWeight="Bold" HorizontalAlignment="Center" Text="没有匹配的友邻"/><Button Name="Reset" Margin="0,18,0,0" Padding="24,9" Content="清除搜索与筛选"/></StackPanel>
+    <Grid Margin="45,0,45,20" Height="44" VerticalAlignment="Bottom">
+      <Button Name="Archive" HorizontalAlignment="Left" Padding="18,6" Background="#90432F"/>
+      <TextBlock Name="Result" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="#67513B"/>
+      <Button HorizontalAlignment="Right" Name="Order" Width="167" Content="按生日排序"/>
+    </Grid>
+  </Grid>
+  <Grid Name="Profile" Visibility="Collapsed">
+    <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1"><GradientStop Color="#F7C198"/><GradientStop Offset="0.56" Color="#F9E8C9"/><GradientStop Offset="1" Color="#FFF9EA"/></LinearGradientBrush></Grid.Background>
+    <Rectangle Fill="{StaticResource Sprig}" Height="345" VerticalAlignment="Top"><Rectangle.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="White"/><GradientStop Color="Transparent" Offset="1"/></LinearGradientBrush></Rectangle.OpacityMask></Rectangle>
+    <TextBlock Name="PageNumber" Margin="38,26,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontWeight="Bold" FontSize="17"/>
+    <Ellipse Margin="0,0,590,0" Width="280" Height="27" VerticalAlignment="Bottom" Fill="#326D4522" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><TranslateTransform Y="-110"/></Ellipse.RenderTransform><Ellipse.Effect><BlurEffect Radius="18"/></Ellipse.Effect></Ellipse>
+    <Image Name="Hero" Width="458" Height="486" Margin="64,56,0,90" HorizontalAlignment="Left" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" ToolTip="点击查看大图"/>
+    <Button Name="Zoom" Width="156" HorizontalAlignment="Center" Margin="0,0,560,39" VerticalAlignment="Bottom" Padding="22,7" Content="查看大图" ToolTip="点击查看高清立绘"/>
+    <ScrollViewer Name="Info" Margin="538,70,79,37" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="Facts" Margin="0,0,10,0"/></ScrollViewer>
+    <Button Name="Prior" HorizontalAlignment="Left" Margin="18,0,0,0" Width="50" Height="50" ToolTip="上一位（←）" AutomationProperties.Name="上一位"><Path Data="M18,0 Q-10,10 18,21 Q26,11 18,0Z" Fill="#FFF8DC"/></Button>
+    <Button Name="After" HorizontalAlignment="Right" Margin="0,0,18,0" Width="50" Height="50" ToolTip="下一位（→）" AutomationProperties.Name="下一位"><Path Data="M2,0 Q31,10 2,21 Q-6,11 2,0Z" Fill="#FFF8DC"/></Button>
+  </Grid>
+
+  <Button Name="GoBack" Width="52" Height="40" Margin="0,17,30,0" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="返回（Esc）" AutomationProperties.Name="返回"><Path Data="M11,0 Q-3,7 1,12 L11,20 11,15 Q25,16 26,3 Q19,7 11,6Z" Fill="#FFFBDC"/></Button>
+</Grid>
