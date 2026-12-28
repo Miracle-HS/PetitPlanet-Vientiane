@@ -80,6 +80,10 @@ public partial class Launcher {
         readonly Dictionary<string,int> stars=new Dictionary<string,int>();
         readonly Dictionary<string,double> offsets=new Dictionary<string,double>();
         readonly Dictionary<Entry,Button> buttons=new Dictionary<Entry,Button>();
+        // The dish order and cookware filter change only on explicit menu actions.
+        // Keep the existing WPF templates mounted while typing.
+        readonly List<Action<string>> dishFilters=new List<Action<string>>();
+        StackPanel emptyResult;
         static readonly string[] Tabs={"fish","insect","coast"}, Labels={"水生生物","陆地生物","海岸生物"}, TabNames={"FishTab","BugTab","CoastTab"};
         static readonly string[] Filters={"全部生物","已解锁","未解锁"}, Utensils={"全部厨具","煮锅","烤箱","榨汁机","特殊烹饪"};
         static readonly string[] Sorts={"默认顺序","名称顺序","品质优先","星级优先"};
@@ -112,7 +116,10 @@ public partial class Launcher {
             Click("FindItem",Search); Click("Return",Back); Click("Sort",()=>Options(false));Click("Progress",()=>Options(true));
             Click("Previous",()=>Step(-1)); Click("Next",()=>Step(1));
             Click("Basics",()=>Info(0));Click("Record",()=>Info(1));Click("About",()=>Info(2));
-            query.TextChanged+=delegate {if(!updating) Render(0);};
+            query.TextChanged+=delegate {
+                if(updating)return;
+                if(cooking) FilterDishes(query.Text.Trim(),0); else Render(0);
+            };
             Page.PreviewMouseDown+=delegate(object sender,MouseButtonEventArgs e){
                 if(Shown("Options") && !El<Border>("Options").IsMouseOver && !B("Sort").IsMouseOver && !B("Progress").IsMouseOver) Show("Options",false);
             };
@@ -221,22 +228,42 @@ public partial class Launcher {
             T("Kind").Text=cooking?"岛屿手册":"生物";T("Heading").Text=heading+"   "+CountText(scope);
             B("Progress").Content=cooking?Utensils[filter]+"   /   "+scope.Count+" 道":Synced?Filters[filter]+"   ·   已收集 "+CountText(scope):"全部生物   ·   进度未同步";
             T("SortLabel").Text=(grouped?"分组":"平铺")+"  /  "+Sorts[sort];
-            IEnumerable<Entry> selectedItems=scope.Where(e=>!searching || e.Description.IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0);
+            IEnumerable<Entry> selectedItems=scope;
+            if(!cooking && searching)selectedItems=selectedItems.Where(e=>MatchesQuery(e,q));
             if(filter>0)selectedItems=selectedItems.Where(e=>cooking?e.Field("method")==Utensils[filter]:(Stars(e)>0)==(filter==1));
-            sections.Children.Clear();buttons.Clear();Visible.Clear();
+            sections.Children.Clear();buttons.Clear();Visible.Clear();dishFilters.Clear();emptyResult=null;
             foreach(var g in selectedItems.GroupBy(e=>grouped?e.Group:"全部条目")){
                 IEnumerable<Entry> entries=g;
                 if(sort==1)entries=entries.OrderBy(e=>e.Name,StringComparer.Create(new System.Globalization.CultureInfo("zh-CN"),false));
                 if(sort==2)entries=entries.OrderByDescending(Rank);
                 if(sort==3)entries=entries.OrderByDescending(Stars);
-                var items=entries.ToList();Visible.AddRange(items); AddGroup(g.Key,items,searching);
+                var items=entries.ToList();
+                if(!cooking)Visible.AddRange(items);
+                AddGroup(g.Key,items,searching);
             }
+            if(cooking)FilterDishes(q,offset);else FinishResults(searching,offset);
+        }
+        static bool MatchesQuery(Entry e,string q){
+            return q.Length==0 || e.Description.IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0;
+        }
+        void FilterDishes(string q,double offset){
+            Show("Hint",q.Length==0);
+            Visible.Clear();
+            foreach(var apply in dishFilters)apply(q);
+            FinishResults(q.Length>0,offset);
+        }
+        void FinishResults(bool searching,double offset){
             T("Matches").Text=searching||filter!=0?"找到 "+Visible.Count+" 条":"";
-            if(Visible.Count==0){
-                var empty=Label("没有匹配的条目",22,Ink,true);empty.HorizontalAlignment=HorizontalAlignment.Center;empty.Margin=new Thickness(0,142,0,21);sections.Children.Add(empty);
+            if(Visible.Count==0 && emptyResult==null){
+                emptyResult=new StackPanel();
+                var empty=Label("没有匹配的条目",22,Ink,true);empty.HorizontalAlignment=HorizontalAlignment.Center;empty.Margin=new Thickness(0,142,0,21);emptyResult.Children.Add(empty);
                 var clear=new Button{Content="清空搜索与筛选",HorizontalAlignment=HorizontalAlignment.Center,Padding=new Thickness(26,9,26,9)};
-                clear.Click+=delegate{filter=0;query.Clear();Show("QueryBox",false);Render(0);};sections.Children.Add(clear);
+                clear.Click+=delegate{
+                    filter=0;updating=true;query.Clear();updating=false;Show("QueryBox",false);Render(0);
+                };
+                emptyResult.Children.Add(clear);sections.Children.Add(emptyResult);
             }
+            if(emptyResult!=null)emptyResult.Visibility=Visible.Count==0?Visibility.Visible:Visibility.Collapsed;
             list.ScrollToVerticalOffset(offset);
         }
         void AddGroup(string title,List<Entry> entries,bool searching){
@@ -253,6 +280,8 @@ public partial class Launcher {
             var header=new Button{Background=Brushes.Transparent,Content=row,Margin=new Thickness(0,2,0,5),ToolTip="展开或收起"+title};
             AutomationProperties.SetName(header,title+" "+CountText(entries));sections.Children.Add(header);
             var wrap=new WrapPanel {Width=984,ItemWidth=164,ItemHeight=163};
+            // Fixed WrapPanel slots reserve space even for Collapsed children.
+            if(cooking)wrap.ItemWidth=wrap.ItemHeight=double.NaN;
             foreach(var item in entries){
                 int n=Stars(item);string quality=item.Field("quality");
                 string tint=quality=="gold"?"#ECD088":quality=="purple"?"#D4BEDD":quality=="green"?"#A7D7CD":"#DCD8C6";
@@ -264,10 +293,26 @@ public partial class Launcher {
                     Tint=C(locked?"#CBC9C4":tint)};
                 var button=new Button {Content=tile, ContentTemplate=(DataTemplate)Page.Resources["Tile"], Background=Brushes.Transparent, Padding=new Thickness(0),Margin=new Thickness(3,1,3,1), ToolTip=item.Name+" · "+(cooking?item.Field("ingredients"):item.Field("spawn_area")) };
                 AutomationProperties.SetName(button,item.Name+" "+mark);
+                if(cooking){button.Width=158;button.Height=161;} // 164 x 163 including margins
                 button.Click+=delegate {Detail(item);};buttons[item]=button;wrap.Children.Add(button);
             }
             Action<bool> expand=open=>{wrap.Visibility=open?Visibility.Visible:Visibility.Collapsed;triangle.RenderTransform=new RotateTransform(open?0:180);};
-            expand(searching||!folded.Contains(key));
+            if(cooking){
+                dishFilters.Add(q=>{
+                    int matches=0;
+                    foreach(var entry in entries){
+                        bool match=MatchesQuery(entry,q);
+                        var button=buttons[entry];
+                        var visibility=match?Visibility.Visible:Visibility.Collapsed;
+                        if(button.Visibility!=visibility)button.Visibility=visibility;
+                        if(match){Visible.Add(entry);matches++;}
+                    }
+                    header.Visibility=matches>0?Visibility.Visible:Visibility.Collapsed;
+                    count.Text=matches+" 道";
+                    AutomationProperties.SetName(header,title+" "+count.Text);
+                    expand(matches>0 && (q.Length>0 || !folded.Contains(key)));
+                });
+            }else expand(searching||!folded.Contains(key));
             header.Click+=delegate{bool open=wrap.Visibility!=Visibility.Visible;if(open)folded.Remove(key);else folded.Add(key);expand(open);};
             sections.Children.Add(wrap);
         }

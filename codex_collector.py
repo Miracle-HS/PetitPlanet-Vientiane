@@ -10,12 +10,11 @@ re-reads every cached object, so newly collected creatures become visible
 immediately without rescanning the whole heap. A full scan is only needed on
 the first capture after a game restart (or if the cache is stale).
 """
+import errno
 import json
 import os
 import struct
 import time
-
-from runtime_reader import Reader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "state")
@@ -49,6 +48,43 @@ def _atomic_json(path, data):
     with open(tmp, "w", encoding="utf8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, path)
+
+
+def read_star_map(path):
+    """Load persisted progress without silently dropping corrupt entries."""
+    with open(path, encoding="utf-8-sig") as f:
+        entries = json.load(f)
+    if not isinstance(entries, dict):
+        raise ValueError("Invalid Codex history")
+    for key, value in entries.items():
+        if isinstance(value, str) and len(value) == 1 and value in "0123456789":
+            value = int(value)  # Older releases wrote string values.
+        if type(value) is not int or not 0 <= value <= MAX_STARS:
+            raise ValueError("Invalid Codex star count")
+        entries[key] = value
+    return entries
+
+
+def _save_progress(uid, out):
+    """Only merge progress for the same account. Never overwrite unreadable history."""
+    if uid > 0:
+        target = star_path(uid)
+        try:
+            existing = read_star_map(target)
+        except FileNotFoundError:
+            existing = {}
+        except ValueError as exc:
+            raise OSError(errno.EIO, "Invalid Codex history", target) from exc
+        for key, stars in existing.items():
+            out[key] = max(stars, out.get(key, 0))
+        _atomic_json(target, out)
+
+    # A failed write or a capture without an account must not associate a
+    # new view with the previous account, even if both have identical stars.
+    _atomic_json(STAR_OWNER_PATH, {"uid": 0})
+    _atomic_json(STAR_PATH, out)
+    if uid > 0:
+        _atomic_json(STAR_OWNER_PATH, {"uid": uid})
 
 
 def _scan_objects(snap, klass):
@@ -149,7 +185,9 @@ def collect(snap, pid=None, scan=False, identity=None, uid=0, reader=None):
     heap scan; otherwise cached object addresses are re-read. Progress is
     merged only into the same UID's history, never across accounts.
     """
-    reader = reader if reader is not None else Reader(snap)
+    if reader is None:
+        from runtime_reader import Reader
+        reader = Reader(snap)
     klass = reader.klass(CODEX_CLASS)
     if not klass:
         raise RuntimeError("CodexData class not found")
@@ -205,35 +243,5 @@ def collect(snap, pid=None, scan=False, identity=None, uid=0, reader=None):
         uid = int(uid or 0)
     except (TypeError, ValueError):
         uid = 0
-    target = star_path(uid)
-    # Merge only the SAME account's previous progress. The old global
-    # star_map.json was shared by every account, so switching accounts showed
-    # the previous account's unlocked species. Unknown UID => fresh map only.
-    if uid > 0:
-        try:
-            with open(target, encoding="utf8") as f:
-                existing = json.load(f)
-            if isinstance(existing, dict):
-                for key, value in existing.items():
-                    try:
-                        old_stars = int(value)
-                    except (TypeError, ValueError):
-                        continue
-                    try:
-                        new_stars = int(out.get(key, 0))
-                    except (TypeError, ValueError):
-                        new_stars = 0
-                    if key not in out or old_stars > new_stars:
-                        out[key] = old_stars
-        except (OSError, ValueError, TypeError):
-            pass
-
-    # Persist the account history and the current-view copy the page and
-    # launcher Codex window already consume.
-    _atomic_json(target, out)
-    if uid > 0:
-        _atomic_json(STAR_PATH, out)
-        _atomic_json(STAR_OWNER_PATH, {"uid": uid})
-    else:
-        _atomic_json(STAR_PATH, out)
+    _save_progress(uid, out)
     return out

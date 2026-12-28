@@ -51,6 +51,8 @@ def main():
     if "--check" in sys.argv:
         import snapshot_collect, numpy, PIL.Image
         for path in ("snapshot_view.html", "renderer/snapshot_view.js", "icons/manifest.json",
+                     "map-assets/view.css", "map-assets/road-palette.js",
+                     "map-assets/models-3d.json", "map-assets/site-map.json",
                      "map-assets/vendor/three.min.js", "state/terrain_names.json"):
             if not (ROOT / path).is_file():
                 raise FileNotFoundError(path)

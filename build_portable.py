@@ -38,5 +38,7 @@ launcher.rename(service)
 subprocess.run([sys.executable, "-B", str(ROOT / "launcher.py"), "--check"],
                cwd=ROOT, env=env, check=True, timeout=45)
 compile_gui(launcher)
+for notice in ("LICENSE", "LICENSE-Resource-Map.txt", "THIRD_PARTY_NOTICES.md"):
+    shutil.copyfile(ROOT / notice, dest / notice)
 shutil.make_archive(str(dest), "zip", dest.parent, NAME)
 print(dest)

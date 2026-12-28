@@ -1,8 +1,10 @@
 """Local map UI with external PSS snapshot capture (no injection)."""
+import hashlib
 import json
 import os
 import ctypes
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -290,6 +292,15 @@ def _kill_active_capture_worker():
         pass
 
 
+def _worker_environment():
+    # NumPy can start a BLAS thread pool at import, even for integer scans.
+    # Limit it before each one-shot worker starts, without changing the server.
+    env = os.environ.copy()
+    for key in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+        env[key] = "1"
+    return env
+
+
 def _run_capture_worker(mode, refresh_terrain=False, timeout=900, trigger="manual"):
     """Run one PSS capture in a short-lived child process.
 
@@ -324,7 +335,8 @@ def _run_capture_worker(mode, refresh_terrain=False, timeout=900, trigger="manua
     try:
         try:
             proc = subprocess.Popen(
-                args, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                args, cwd=HERE, env=_worker_environment(),
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, encoding="utf-8", errors="replace",
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             event["job_assigned"] = _assign_capture_job(proc)
@@ -361,14 +373,15 @@ def _run_capture_worker(mode, refresh_terrain=False, timeout=900, trigger="manua
                 info = diag.classify_error(
                     RuntimeError(str(data.get("__worker_error__"))),
                     fallback_code=data.get("__worker_code__"), worker_stdout=stdout)
-                category = data.get("__worker_category__")
-                if not category or category in ("other", "world_unavailable"):
+                # Preserve the worker's original OS exception and filename diagnosis.
+                # Only the parent can correlate a failed terrain probe with error 299.
+                category = data.get("__worker_category__") or info["category"]
+                if category in ("other", "world_unavailable") and info["category"] == "world_incomplete":
                     category = info["category"]
                 failure = WorkerCaptureError(
                     f"{data.get('__worker_error__')}", mode=mode,
-                    code=data.get("__worker_code__") or info.get("code"),
-                    category=category,
-                    legacy_kind=info.get("legacy_kind", "other"),
+                    code=info["code"], category=category,
+                    legacy_kind=diag.legacy_kind(category),
                     phase=data.get("__worker_phase__"),
                     worker_traceback=str(data.get("__worker_traceback__") or ""),
                     stdout=stdout, stderr=stderr, returncode=returncode,
@@ -376,9 +389,14 @@ def _run_capture_worker(mode, refresh_terrain=False, timeout=900, trigger="manua
                 raise failure
             if returncode != 0 or data is None:
                 tail = (stderr + "\n" + stdout).strip()
+                # A full disk can prevent even the worker error JSON from
+                # being written. Classify only the final exception line.
+                info = diag.classify_error(
+                    RuntimeError(tail.splitlines()[-1] if tail else ""), worker_stdout=stdout)
                 failure = WorkerCaptureError(
                     "capture worker failed: " + (tail[-2000:] or f"exit {returncode}"),
-                    mode=mode, stdout=stdout, stderr=stderr, returncode=returncode)
+                    mode=mode, code=info["code"], category=info["category"],
+                    legacy_kind=info["legacy_kind"], stdout=stdout, stderr=stderr, returncode=returncode)
                 raise failure
             event["ok"] = True
             # Surface the PSS clone reaper line in launcher.log as well as the
@@ -468,24 +486,110 @@ def codex_capture_now():
         _codex_busy = False
 
 
-def clear_codex_cache():
-    """Remove the long-term Codex progress cache on explicit user request."""
+def _codex_view_version(owner):
+    """Match the exact owner and view bytes shown by the launcher."""
+    with open(owner, "rb") as f:
+        version = hashlib.sha256(f.read())
+    version.update(b"\0")
+    with open(STARS, "rb") as f:
+        version.update(f.read())
+    return version.hexdigest()
+
+
+def _codex_cache_paths(owner):
+    from codex_collector import read_star_map
+
+    with open(owner, encoding="utf-8-sig") as f:
+        record = json.load(f)
+    uid = record.get("uid") if isinstance(record, dict) else None
+    if type(uid) is not int or uid <= 0 or get_player_uid() not in (0, uid):
+        return None
+    history = os.path.join(STATE, f"star_map_{uid}.json")
+    if read_star_map(history) != read_star_map(STARS):
+        return None
+    return [os.path.join(STATE, "codex_objects.json"), owner, history]
+
+
+def _clear_codex_files(paths):
+    # Windows can rename read-only files but refuses to delete them. Reject
+    # the whole request before moving even one file in that case.
+    existing = []
+    for path in [*paths, STARS]:
+        try:
+            metadata = os.lstat(path)
+        except FileNotFoundError:
+            continue
+        if (not stat.S_ISREG(metadata.st_mode) or not os.access(path, os.W_OK) or
+                (os.name == "nt" and metadata.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)):
+            raise OSError("invalid or read-only cache file")
+        if path != STARS:
+            existing.append(path)
+    # Check write access before touching existing data. Keep originals on
+    # the same volume until publication succeeds, and never delete a backup
+    # that failed to move back.
+    staging = tempfile.mkdtemp(prefix=".codex-clear-", dir=STATE)
+    fresh = os.path.join(staging, "empty.json")
+    parked = []
+    cleanup_pending = False
+    try:
+        with open(fresh, "x", encoding="utf8") as f:
+            f.write("{}")
+        for original in existing:
+            backup = os.path.join(staging, os.path.basename(original))
+            os.rename(original, backup)
+            parked.append((original, backup))
+        os.replace(fresh, STARS)
+    except OSError:
+        for original, backup in reversed(parked):
+            try:
+                if not os.path.lexists(original):
+                    os.rename(backup, original)
+            except OSError:
+                pass
+        raise
+    else:
+        # The empty view is committed. A locked backup must not signal a
+        # failed clear or prevent removal of the other staged files.
+        for _, backup in parked:
+            try:
+                os.remove(backup)
+            except FileNotFoundError:
+                pass
+            except OSError:
+                cleanup_pending = True
+    finally:
+        try:
+            os.remove(fresh)
+        except OSError:
+            pass
+        try:
+            os.rmdir(staging)  # only if empty
+        except OSError:
+            pass
+    return cleanup_pending
+
+
+def clear_codex_cache(expected_version=None):
+    """Clear only the displayed account, after verifying its ownership."""
     with _lock:
         if _stopping:
             return {"ok": False, "error": "service_stopping"}
         if _busy or _codex_busy:
             return {"ok": False, "error": "capture_in_progress"}
-        for name in ("star_map.json", "star_map_owner.json", "codex_objects.json"):
+        owner = os.path.join(STATE, "star_map_owner.json")
+        try:
             try:
-                os.remove(os.path.join(STATE, name))
-            except OSError:
-                pass
-        for path in glob.glob(os.path.join(STATE, "star_map_*.json")):
-            try:
-                os.remove(path)
-            except OSError:
-                pass
-    return {"ok": True, "cleared": True, "kind": "codex"}
+                if expected_version is not None and expected_version != _codex_view_version(owner):
+                    return {"ok": False, "error": "codex_view_changed"}
+                paths = _codex_cache_paths(owner)
+            except (FileNotFoundError, ValueError):
+                paths = None
+            if paths is None:
+                return {"ok": False, "error": "codex_owner_unknown"}
+            cleanup_pending = _clear_codex_files(paths)
+        except OSError:
+            return {"ok": False, "error": "cache_clear_failed"}
+    return {"ok": True, "cleared": True, "kind": "codex", "cleanup_pending": cleanup_pending}
 
 
 def stop_service():
@@ -590,12 +694,12 @@ def _auto_loop(stop):
                 # worsening memory pressure.
                 delay = min(300.0, delay * (2 ** _auto_failures))
                 print(f"[auto] backoff failures={_auto_failures} delay={delay:g}s", flush=True)
-                if result.get("error_kind") == "commit_limit":
-                    # PSS clone needs a full game-process commit copy. Once
-                    # Windows rejects it for 1450/1455, retrying every 10s
-                    # only makes pressure worse; pause the auto session and
-                    # let the user free memory/pagefile and re-enable it.
-                    print("[auto] commit limit; pausing auto capture", flush=True)
+                # Keep pausing on 1450/1455 and failed PSS creation, even
+                # when the specific diagnosis is not a commit limit.
+                if (result.get("error_kind") == "commit_limit" or
+                        result.get("error_category") in ("system_resources", "snapshot", "process_memory", "disk") or
+                        "PssCaptureSnapshot" in result.get("error", "")):
+                    print("[auto] snapshot or resource failure; pausing auto capture", flush=True)
                     set_auto(False)
                     break
         except Exception as exc:
@@ -735,6 +839,14 @@ def capture_now(refresh_terrain=False, trigger="manual"):
             _last_error += "（若游戏以管理员身份运行，请同样以管理员身份启动本软件）"
         elif _last_error_category == "process_memory":
             _last_error += "（抓取进程内存分配失败；本次结果未替换上次成功数据。）"
+        elif _last_error_category == "disk":
+            _last_error += "（磁盘空间不足，请检查程序目录和临时目录所在磁盘的剩余空间。）"
+        elif _last_error_category == "files":
+            _last_error += "（文件读写失败，请检查目录权限、文件占用及磁盘状态。）"
+        elif _last_error_category == "not_ready":
+            _last_error = "暂未取得角色数据，请等待场景加载完成后重试。"
+        elif _last_error_category == "snapshot":
+            _last_error += "（创建快照失败，请核对系统错误码和诊断日志。）"
         if not isinstance(e, WorkerCaptureError):
             _record_capture_failure(stage, _last_error, _last_error_kind,
                                     code=_last_error_code, category=_last_error_category,
@@ -951,7 +1063,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, codex_capture_now())
                 return
             if path == "/api/codex/cache/clear":
-                self._json(200, clear_codex_cache())
+                version = self.headers.get("X-PetitPlanet-Codex-Version")
+                self._json(200, clear_codex_cache(version))
                 return
             if path == "/api/auto":
                 n = int(self.headers.get("Content-Length") or 0)

@@ -85,6 +85,6 @@
     </StackPanel>
   </ScrollViewer>
   <Border Grid.Row="2" Padding="24,11" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}">
-    <DockPanel><Button DockPanel.Dock="Right" Name="Service" Content="启动服务" Padding="12,6"/><Button DockPanel.Dock="Right" Name="Theme" Content="夜间模式" Margin="0,0,10,0" Padding="12,6"/><TextBlock VerticalAlignment="Center" Style="{StaticResource Caption}" Text="v1.3.5  ·  非官方工具，仅限非商业使用" TextWrapping="Wrap"/></DockPanel>
+    <DockPanel><Button DockPanel.Dock="Right" Name="Service" Content="启动服务" Padding="12,6"/><Button DockPanel.Dock="Right" Name="Theme" Content="夜间模式" Margin="0,0,10,0" Padding="12,6"/><TextBlock VerticalAlignment="Center" Style="{StaticResource Caption}" Text="v1.3.6  ·  非官方工具，仅限非商业使用" TextWrapping="Wrap"/></DockPanel>
   </Border>
 </Grid>

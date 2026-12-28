@@ -6,6 +6,7 @@ the only address-space reads in the snapshot path remain the PSS clone reads
 in snapshot.py.
 """
 import ctypes
+import errno
 import json
 import os
 import platform
@@ -16,7 +17,7 @@ import sys
 import time
 from ctypes import wintypes as w
 
-APP_VERSION = "v1.1.0-local.2"
+APP_VERSION = "v1.1.2-local.1"
 
 
 def is_windows():
@@ -29,59 +30,75 @@ def _now():
 
 
 def _error_code(exc, fallback=None):
-    if fallback is not None:
-        try:
-            return int(fallback)
-        except (TypeError, ValueError):
-            pass
+    """Keep the error namespace: Windows and CRT numbers overlap."""
     for attr in ("winerror", "errno"):
         value = getattr(exc, attr, None)
         if value:
             try:
-                return int(value)
+                return int(value), attr == "errno"
             except (TypeError, ValueError):
                 pass
-    match = re.search(r'\[(?:WinError|Errno)\s+(\d+)\]', str(exc))
+    match = re.search(r'\b(WinError|Errno)\s+(\d+)\b', str(exc))
+    if fallback is not None:
+        try:
+            code = int(fallback)
+            return code, bool(match and match[1] == "Errno" and int(match[2]) == code)
+        except (TypeError, ValueError):
+            pass
     if match:
-        return int(match.group(1))
-    return None
+        return int(match[2]), match[1] == "Errno"
+    return None, False
+
+
+def legacy_kind(category):
+    # Older callers only recognize these two specific errors and "other".
+    return category if category in ("commit_limit", "permission") else "other"
 
 
 def classify_error(exc, fallback_code=None, *, worker_stdout=""):
     """Return detailed category plus the legacy error_kind used by the API."""
-    code = _error_code(exc, fallback_code)
+    code, is_errno = _error_code(exc, fallback_code)
     text = str(exc or "")
     name = type(exc).__name__
+    win_code = None if is_errno else code
+    crt_code = code if is_errno else None
+    # Legacy workers wrap some native errors as OSError(code, message).
     if code == 1455:
         category = "commit_limit"
     elif code == 1450:
         category = "system_resources"
-    elif code == 5 or "WinError 5" in text or "Access is denied" in text or "拒绝访问" in text:
-        category = "permission"
-    elif code in (8, 14) or isinstance(exc, MemoryError) or name == "MemoryError":
+    elif crt_code == errno.ENOSPC or win_code in (39, 112):
+        category = "disk"
+    elif crt_code == errno.EIO:
+        category = "files"
+    elif (win_code == 5 or crt_code in (errno.EACCES, errno.EPERM) or
+          isinstance(exc, PermissionError) or "Access is denied" in text or "拒绝访问" in text):
+        # Writing the output can also fail with access denied. Do not
+        # recommend changing the game's permissions for a local file error.
+        category = "files" if getattr(exc, "filename", None) else "permission"
+    elif (win_code in (8, 14) or crt_code == errno.ENOMEM or
+          isinstance(exc, MemoryError) or re.match(r"MemoryError(?::|$)", text)):
         category = "process_memory"
     elif "no EntityManagerCore candidate survived" in text:
         # Keep the raw trace in the log; surface the preceding terrain failure
         # only when it was reported by this same worker.
         terrain = next((line for line in worker_stdout.splitlines()
                         if line.startswith("terrain_probe_failed ")), "")
-        if "no valid TGridCtrl" in terrain and _error_code(terrain) == 299:
+        if "no valid TGridCtrl" in terrain and _error_code(terrain)[0] == 299:
             category, code = "world_incomplete", 299
         else:
             category = "world_unavailable"
     elif "timed out" in text.lower() or "timeout" in name.lower():
         category = "timeout"
+    elif "snapshot produced no state: player not ready" in text:
+        category = "not_ready"
     elif "audit" in text.lower() or "schema" in text.lower() or "结构自检" in text:
         category = "audit"
+    elif "PssCaptureSnapshot" in text:
+        category = "snapshot"
     else:
         category = "other"
-    if code in (1450, 1455) or "PssCaptureSnapshot" in text:
-        legacy = "commit_limit"
-    elif category == "permission":
-        legacy = "permission"
-    else:
-        legacy = "other"
-    return {"code": code, "category": category, "legacy_kind": legacy}
+    return {"code": code, "category": category, "legacy_kind": legacy_kind(category)}
 
 
 def _global_memory_status():

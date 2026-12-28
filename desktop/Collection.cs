@@ -257,7 +257,12 @@ public partial class Launcher {
             if(Friends!=null && Frame.Children.Contains(Friends.Page)){Friends.Keys(sender,e);return;}
             if(Viewer.HandleKey(e))return;
             if(e.Key==Key.Escape){if(showingProfile)LeaveDetail();else if(Route!="首页")Back();else if(Dialog!=null)Dialog.Close();}
-            else if(e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control){if(giftMode)return;if(Route=="首页")Navigate(All);else if(showingProfile){parents.Clear();ToGrid();}Search(true);query.Focus();query.SelectAll();}
+            else if(e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control){
+                if(giftMode)return;
+                if(Route=="首页")Navigate(All);
+                else if(showingProfile){parents.Clear();ToGrid();}
+                if(!Searching)Search(true);else {query.Focus();query.SelectAll();}
+            }
             else if(showingProfile && (e.Key==Key.Left||e.Key==Key.Right))Step(e.Key==Key.Left?-1:1);
             else if(!showingProfile && Route!="首页" && (e.Key==Key.PageUp||e.Key==Key.PageDown))Turn(e.Key==Key.PageUp?-1:1);
             else if(query.IsKeyboardFocused && e.Key==Key.Enter && Filtered.Count>0)OpenItem(Filtered[0]);

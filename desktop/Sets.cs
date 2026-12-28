@@ -14,6 +14,9 @@ public partial class Launcher {
     public partial class CollectionHub {
         readonly HashSet<string> folded=new HashSet<string>();
         readonly Dictionary<string,Button> tabs=new Dictionary<string,Button>();
+        readonly Dictionary<Entry,string> searchText=new Dictionary<Entry,string>();
+        readonly Dictionary<Entry,BitmapSource> searchImages=new Dictionary<Entry,BitmapSource>();
+        const int BatchSize=36;
         string group="";int order,rendered;bool painting;
         bool Sets { get{return group=="套组" || group=="套装";} }
         bool PlantGroups { get{return category=="植物" && (group=="作物"||group=="花"||group=="异色花"||group=="果王");} }
@@ -32,15 +35,17 @@ public partial class Launcher {
         }
 
         void SetupBrowse(){
+            // Descriptions now include growing and crafting metadata. Index once per hub.
+            foreach(var e in Items)searchText[e]=e.Name+" "+e.Group+" "+Kind(e)+" "+e.Field("quality")+" "+e.Description;
             Click("Find",()=>Search(!Searching));Click("Back",Back);Click("ToList",LeaveDetail);
             Click("DetailSearch",()=>{if(giftMode){LeaveDetail();return;}parents.Clear();ToGrid();Search(true);});
-            Click("Clear",()=>{query.Clear();Filter();query.Focus();});
+            Click("Clear",()=>{query.Clear();query.Focus();});
             Click("Order",()=>{var m=GetEl<Border>("OrderMenu");m.Visibility=m.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;});
             for(int i=0;i<Sorts.Length;i++){int j=i;var b=new Button{Content=Sorts[i],Margin=new Thickness(1,3,1,3)};
                 b.Click+=delegate{order=j;GetEl<Border>("OrderMenu").Visibility=Visibility.Collapsed;Filter();};GetEl<StackPanel>("OrderChoices").Children.Add(b);}
             Scene.PreviewMouseDown+=delegate {if(!GetEl<Border>("OrderMenu").IsMouseOver && !Btn("Order").IsMouseOver)GetEl<Border>("OrderMenu").Visibility=Visibility.Collapsed;};
             Stream.ScrollChanged+=delegate{if(!painting && Stream.VerticalOffset+Stream.ViewportHeight>=Stream.ExtentHeight-260)More();};
-            query.TextChanged+=delegate{if(!setting)Filter();};
+            query.TextChanged+=delegate{if(!setting)Filter(true);};
         }
         bool Searching {get{return GetEl<Border>("SearchBox").Visibility==Visibility.Visible;}}
         void Search(bool on){
@@ -71,22 +76,25 @@ public partial class Launcher {
         }
         public void SelectGroup(string key){group=key;Search(false);}
         bool InGroup(Entry e){
-            if(Searching || group=="全部")return true;
+            if(group=="全部")return true;
             if(category=="家具" && group=="可制作")return CanMake(e);
             if(category=="植物" && group=="异色花")return e.Group=="花" && growing.pairs.ContainsKey(e.Name);
             if(category=="植物" && group=="果王")return e.Group=="作物" && Field(e,"果实类型").Contains("果王");
             if(category=="植物" && group=="作物")return e.Group==group && !Field(e,"果实类型").Contains("焕彩");
             return group==(category==All?Kind(e):e.Group);
         }
-        public void Filter(){
+        public void Filter(bool typing=false){
             if(setting)return;
             string q=query.Text.Trim();Text("Hint").Visibility=q==""?Visibility.Visible:Visibility.Collapsed;
-            foreach(var pair in tabs){bool selected=pair.Key==group;pair.Value.Background=selected?ColorOf("#FFD671"):Brushes.Transparent;pair.Value.Foreground=selected?ColorOf(Brown):ColorOf(Ivory);}
-            var results=Scope().Where(InGroup)
-                .Where(e=>q.Length==0 || (e.Name+" "+e.Group+" "+Kind(e)+" "+e.Field("quality")+" "+e.Description).IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0);
+            if(!typing)foreach(var pair in tabs){bool selected=pair.Key==group;pair.Value.Background=selected?ColorOf("#FFD671"):Brushes.Transparent;pair.Value.Foreground=selected?ColorOf(Brown):ColorOf(Ivory);}
+            var results=Scope();
+            if(!Searching)results=results.Where(InGroup);
+            if(q.Length!=0)results=results.Where(e=>searchText[e].IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0);
             if(order==1)results=results.OrderBy(e=>e.Name,StringComparer.Create(new System.Globalization.CultureInfo("zh-CN"),false));
             else if(Sets&&!Searching)results=results.OrderBy(ReferenceOrder);
-            Filtered=results.ToList();Draw();Stream.ScrollToHome();
+            var matches=results.ToList();
+            if(!typing || !matches.SequenceEqual(Filtered)){Filtered=matches;Draw();}
+            Stream.ScrollToHome();
         }
         void Draw(){
             painting=true;tiles.Children.Clear();rendered=0;
@@ -109,15 +117,24 @@ public partial class Launcher {
         }
         public void More(){
             if(painting || rendered>=Filtered.Count)return;painting=true;
-            var row=new WrapPanel{Width=1010};int end=Math.Min(Filtered.Count,rendered+36);
+            var row=new WrapPanel{Width=1010};int end=Math.Min(Filtered.Count,rendered+BatchSize);
             for(;rendered<end;rendered++){var e=Filtered[rendered];row.Children.Add(Card(e,components.ContainsKey(e)&&e.Category=="家具"));}
             tiles.Children.Add(row);painting=false;
         }
         public void Turn(int change){if(change>0)Stream.PageDown();else Stream.PageUp();}
+        BitmapSource Thumbnail(Entry item,bool wide){
+            // Only cache the first batches of global results. Art owns dish and creature images.
+            int size=wide?464:246;
+            if(category!=All || rendered>=BatchSize || Kind(item)=="生物" || Kind(item)=="菜肴")return ImageFor(item,size);
+            BitmapSource image;
+            if(searchImages.TryGetValue(item,out image))return image;
+            if(searchImages.Count>=BatchSize*3)searchImages.Clear();
+            return searchImages[item]=ImageFor(item,size);
+        }
         Button Card(Entry item,bool wide){
             bool set=components.ContainsKey(item);bool locked=Kind(item)=="生物" && unlocked>=0 && !found.Contains(item.Id);
             var panel=new StackPanel{Width=wide?232:148};
-            var pic=new Image{Source=locked?Art.Picture(item,true,false):ImageFor(item,wide?464:246),Width=wide?230:140,Height=wide?116:set?145:96,Stretch=Stretch.Uniform,Opacity=locked?0.70:1};
+            var pic=new Image{Source=locked?Art.Picture(item,true,false):Thumbnail(item,wide),Width=wide?230:140,Height=wide?116:set?145:96,Stretch=Stretch.Uniform,Opacity=locked?0.70:1};
             RenderOptions.SetBitmapScalingMode(pic,BitmapScalingMode.HighQuality);
             panel.Children.Add(pic);
             bool collected=Kind(item)=="生物" && unlocked>=0 && found.Contains(item.Id);

@@ -1,6 +1,6 @@
 
-const APP_VERSION="v1.1.0";
-const GITHUB_URL="https://github.com/WeskNissenFOX/petitplanet-resource-map";
+const APP_VERSION="v1.1.2-local.1";
+document.title="星布谷地 · 资源地图 "+APP_VERSION;
 const KIND_ICON = { tree:"ic-tree", bush:"ic-bush", grass:"ic-grass", flower:"ic-flower", crop:"ic-crop", mushroom:"ic-mushroom", seaplant:"ic-seaplant", coral:"ic-seaplant", duckweed:"ic-duckweed", reef:"ic-reef", reefhole:"ic-reef-hole", shell:"ic-shell", mineral:"ic-ore", item:"ic-item", collectible:"ic-collectible", facility:"ic-gameplay", snowball:"ic-snowball", snowman:"ic-snowman", soilpile:"ic-soilpile", fish:"ic-fish", insect:"ic-insect", beach:"ic-beach", creature:"ic-creature", building:"ic-building", furniture:"ic-furniture", chest:"ic-chest", signpost:"ic-signpost", gameplay:"ic-gameplay", boat:"ic-boat", npc:"ic-npc", otherplayer:"ic-player", scene:"ic-scene", mesh:"ic-mesh", other:"ic-other", unknown:"ic-other", player:"ic-player" };
 const KIND_LABEL = { tree:"树木", bush:"灌木", grass:"草丛", flower:"花卉", crop:"农作物", mushroom:"菌类", seaplant:"海生植物", coral:"海底珊瑚", duckweed:"浮水植物", reef:"大礁石", reefhole:"礁石洞", shell:"贝壳", mineral:"矿物", item:"物品", collectible:"收集物", facility:"设施", fish:"鱼类", insect:"昆虫", beach:"海滩生物", creature:"其他生物", building:"建筑", furniture:"家具", chest:"箱子", gameplay:"玩法设施", boat:"船只", npc:"NPC/角色", otherplayer:"其他玩家", scene:"场景", mesh:"模型", other:"其他", unknown:"未知", player:"玩家" };
 const KIND_COLOR = { tree:"#3f8f57", bush:"#5a9f4a", grass:"#68a955", flower:"#e85fa0", crop:"#b7a23c", mushroom:"#b0714a", seaplant:"#3a9d8f", coral:"#c77f8f", duckweed:"#6fb56c", reef:"#b48a6a", reefhole:"#46505b", shell:"#e8a6c0", mineral:"#7a7f8c", item:"#6c8fb5", collectible:"#d7a64a", facility:"#e0a63a", fish:"#2f7fd0", insect:"#7a5a2e", beach:"#d9792e", creature:"#9b8a2f", building:"#d9a85c", furniture:"#b07a4a", chest:"#b07a4a", gameplay:"#e0a63a", boat:"#4f86a6", npc:"#e08a3a", otherplayer:"#2f6fd6", scene:"#7f8fa6", mesh:"#7f8fa6", other:"#8a94a0", unknown:"#9aa3ad", player:"#d92b3a" };
@@ -145,9 +145,21 @@ const FLOWER_RULES = [["奶黄","#f4dc7a"],["奶桃","#f6b8c8"],["奶白","#f0ea
 // (island_bounds), so visiting another player's map re-fits the camera.
 const DEFAULT_ISLAND = { x0:329, x1:514, y0:132, y1:259, cx:421.5, cy:195.5 };
 const DEG = Math.PI / 180;
-const state = { data:null, meta:null, names:{}, namesByConfig:{}, officialNamesByConfig:{}, officialNamesByStem:{}, playerDirectory:{}, iconManifest:{by_config:{},by_stem:{}}, starMap:{}, rainbowBannerKey:"", qualityByName:{}, qualityByConfig:{}, bioTypes:new Set(["insect","fish","coast"]), bioStars:new Set(["1","2","3","rainbow"]), bioQualities:new Set(["white","purple","gold"]), bioUncollectedOnly:false, bioStarUncollectedOnly:false, bioIconScale:1, hidePlayerIdentity:false, enabled:new Set(), legendAllVisible:true, knownKinds:new Set(), initialized:false, selected:null, extent:"main", labels:true, lastFrame:-1, lastOk:0, byGuid:new Map(), contained:new Set(), containerContents:new Map(), terrainReady:false, maxHeight:0, terrainId:null, reefGroups:[], reefGroupByGuid:new Map(), fishGroups:[], fishInfoByGuid:new Map(), hits:[], hoverGuid:null, pointer:{x:0,y:0,inside:false}, noticesCollapsed:false };
+const state = { data:null, meta:null, names:{}, namesByConfig:{}, officialNamesByConfig:{}, officialNamesByStem:{}, playerDirectory:{}, iconManifest:{by_config:{},by_stem:{}}, starMap:{}, rainbowBannerKey:"", qualityByName:{}, qualityByConfig:{}, bioTypes:new Set(["insect","fish","coast"]), bioStars:new Set(["1","2","3","rainbow"]), bioQualities:new Set(["white","purple","gold"]), bioUncollectedOnly:false, bioStarUncollectedOnly:false, altHideQuality:false, altHideRainbow:false, altHideUncollected:false, bioIconScale:1, hidePlayerIdentity:false, enabled:new Set(), legendAllVisible:true, knownKinds:new Set(), initialized:false, selected:null, extent:"main", labels:true, lastFrame:-1, lastOk:0, byGuid:new Map(), contained:new Set(), containerContents:new Map(), terrainReady:false, maxHeight:0, terrainId:null, reefGroups:[], reefGroupByGuid:new Map(), fishGroups:[], fishInfoByGuid:new Map(), hits:[], hoverGuid:null, pointer:{x:0,y:0,inside:false}, noticesCollapsed:false };
 state.monitoring=false;
+try {
+  const alt=JSON.parse(localStorage.getItem("pp-alt-mode")||"{}");
+  state.altHideQuality=!!alt.quality; state.altHideRainbow=!!alt.rainbow; state.altHideUncollected=!!alt.uncollected;
+} catch(_) {}
+function saveAltMode(){
+  try { localStorage.setItem("pp-alt-mode", JSON.stringify({quality:state.altHideQuality,rainbow:state.altHideRainbow,uncollected:state.altHideUncollected})); } catch(_) {}
+}
 const cam = { tx:DEFAULT_ISLAND.cx, tz:DEFAULT_ISLAND.cy, yaw:32*DEG, pitch:58*DEG, zoom:4.2, panX:0, panY:0, dist:340, ortho:false };
+// Free perspective camera. Fit chooses a 42-degree base lens; user zoom is
+// optical (focal length only). The separate orthographic toggle retains the same scale.
+const CAMERA_FOV = 42*DEG;
+function cameraFocalPx(){ return Math.max(1,VH)/(2*Math.tan(CAMERA_FOV/2)); }
+function cameraDistance(){ return Math.max(1,cam.dist||340); }
 // View lock: click a compass cardinal to freeze yaw, while zoom and pitch
 // remain interactive. Yaw is defined so clicking W puts the camera west of
 // the center and looks east (and similarly for the other three directions).
@@ -218,21 +230,182 @@ let grassCells = new Set();
 // Footprint of the 80046 youlin plaza. Road overlay/depth is omitted under it
 // so the large area model owns the surface; otherwise terrain depth/road
 // texture can fight the plaza at its edges/underside.
-let plazaFoot = null;
-const inPlazaFoot = (x,y)=>!!plazaFoot && x>=plazaFoot.x0 && x<=plazaFoot.x1 && y>=plazaFoot.y0 && y<=plazaFoot.y1;
+let plazaFoot = null, plazaFeet = [];
+const inPlazaFoot = (x,y)=>plazaFeet.some(f=>x>=f.x0 && x<=f.x1 && y>=f.y0 && y<=f.y1);
 // The plaza is a 20x27 flat slab. Its anchor can sit on a lower cell while
 // the footprint covers higher terraces, which made it look sunk from some
 // camera angles. Lift it above the highest terrain cell under the footprint.
 function plazaTopHeight(gx,gy){
   let top=heightAtLevel(Math.round(gx),Math.round(gy))*unitH;
-  if(!plazaFoot) return top;
-  for(let y=Math.floor(plazaFoot.y0); y<=Math.ceil(plazaFoot.y1); y++){
-    for(let x=Math.floor(plazaFoot.x0); x<=Math.ceil(plazaFoot.x1); x++){
-      const th=typeAt(x,y)===2 ? 0 : heightAtLevel(x,y)*unitH;
-      if(th>top) top=th;
+  for(const foot of plazaFeet){
+    for(let y=Math.floor(foot.y0); y<=Math.ceil(foot.y1); y++){
+      for(let x=Math.floor(foot.x0); x<=Math.ceil(foot.x1); x++){
+        const th=typeAt(x,y)===2 ? 0 : heightAtLevel(x,y)*unitH;
+        if(th>top) top=th;
+      }
     }
   }
   return top;
+}
+const ROAD_PALETTE = window.ROAD_PALETTE || {};
+const roadImages = {}, roadInnerImages = {};
+let roadImagesPending = 0, roadReady = false, roadVersion = 0;
+let roadLookup = null, roadLookupSource = null;
+let _roadPlanOrigin = null;
+let _tgUV = null, _tgWhiteUV = null, _tgRoadAtlas = null;
+const ROAD_PATTERN_ALPHA = 0.58;
+const ROAD_EDGE_ALPHA = 1.0;
+const ROAD_EDGE_FRAC = 0.2;
+const _roadCanvases = new Map();
+const _roadThreeTextures = new Map();
+const _roadPatterns = new Map();
+
+function roadAvg(e){
+  return (Array.isArray(e.avg) && e.avg.length===3) ? e.avg : (Array.isArray(e.rgb) ? e.rgb : [128,128,128]);
+}
+function groundMaterialColor(cell, base){
+  if(!cell || (cell.t!==0 && cell.t!==3)) return base;
+  const e=ROAD_PALETTE[String(cell.material)];
+  if(e){ const a=roadAvg(e); return `rgb(${a[0]},${a[1]},${a[2]})`; }
+  return base;
+}
+function refreshRoadLookup(){
+  // terrainCells is populated in place after first render; an early empty
+  // lookup must not be treated as valid for the same array reference.
+  if(roadLookupSource===terrainCells && roadLookup && roadLookup.size===terrainCells.length) return;
+  roadLookupSource=terrainCells;
+  roadLookup=new Map();
+  for(const c of terrainCells) roadLookup.set(c.x+","+c.y,c);
+}
+function roadMask(cell){
+  const e=ROAD_PALETTE[String(cell.material)];
+  if(!e || !e.edge) return 0;
+  refreshRoadLookup();
+  const same=(dx,dy)=>{
+    const n=roadLookup.get((cell.x+dx)+","+(cell.y+dy));
+    return !!n && n.material===cell.material;
+  };
+  let m=0;
+  if(same(0,-1)) m|=1;   // N
+  if(same(1,0))  m|=2;   // E
+  if(same(0,1))  m|=4;   // S
+  if(same(-1,0)) m|=8;   // W
+  if(same(1,-1)) m|=16;  // NE
+  if(same(1,1))  m|=32;  // SE
+  if(same(-1,1)) m|=64;  // SW
+  if(same(-1,-1))m|=128; // NW
+  return m;
+}
+function initRoadTextures(){
+  const ids=Object.keys(ROAD_PALETTE);
+  if(!ids.length){ roadReady=true; return; }
+  let total=0; for(const id of ids) total += ROAD_PALETTE[id].inner ? 2 : 1;
+  roadImagesPending=total;
+  const done=()=>{
+    roadImagesPending=Math.max(0,roadImagesPending-1);
+    if(roadImagesPending===0){
+      roadReady=true; roadVersion++;
+      if(terrainGL) terrainGL.key="";
+      if(typeof redraw==="function") redraw(true);
+    }
+  };
+  for(const id of ids){
+    const e=ROAD_PALETTE[id];
+    const full=new Image(); full.onload=()=>{roadImages[id]=full; done();}; full.onerror=done; full.src=e.tex;
+    if(e.inner){
+      const inner=new Image(); inner.onload=()=>{roadInnerImages[id]=inner; done();}; inner.onerror=done; inner.src=e.inner;
+    }
+  }
+}
+function invalidateRoadTextures(){
+  roadVersion++;
+  _roadCanvases.clear(); _roadPatterns.clear(); _roadThreeTextures.clear();
+  if(terrainGL) terrainGL.key="";
+  if(typeof redraw==="function") redraw(true);
+}
+function roadTileCanvas(material, mask){
+  const id=String(material), e=ROAD_PALETTE[id], full=roadImages[id];
+  if(!e || !full || !full.complete || !full.naturalWidth) return null;
+  mask = e.edge ? (mask|0) : 0;
+  const key=id+"|"+mask;
+  let c=_roadCanvases.get(key); if(c) return c;
+  const s=full.naturalWidth;
+  c=document.createElement("canvas"); c.width=c.height=s;
+  const g=c.getContext("2d");
+  const a=roadAvg(e);
+  g.fillStyle=`rgb(${a[0]},${a[1]},${a[2]})`;
+  g.fillRect(0,0,s,s);
+  const base=(e.edge && roadInnerImages[id]) ? roadInnerImages[id] : full;
+  g.globalAlpha=ROAD_PATTERN_ALPHA;
+  g.drawImage(base,0,0,s,s);
+  g.globalAlpha=1;
+  if(e.edge){
+    const db=s*ROAD_EDGE_FRAC, sb=s*ROAD_EDGE_FRAC;
+    const t=!(mask&1), r=!(mask&2), b=!(mask&4), l=!(mask&8);
+    const piece=(sx,sy,sw,sh,dx,dy,dw,dh)=>g.drawImage(full,sx,sy,sw,sh,dx,dy,dw,dh);
+    g.globalAlpha=ROAD_EDGE_ALPHA;
+    if(t) piece(sb,0,s-2*sb,sb,db,0,s-2*db,db);
+    if(b) piece(sb,s-sb,s-2*sb,sb,db,s-db,s-2*db,db);
+    if(l) piece(0,sb,sb,s-2*sb,0,db,db,s-2*db);
+    if(r) piece(s-sb,sb,sb,s-2*sb,s-db,db,db,s-2*db);
+    const corners=[
+      {cx:0,cy:0,v:t,h:l,diag:128},
+      {cx:1,cy:0,v:t,h:r,diag:16},
+      {cx:0,cy:1,v:b,h:l,diag:64},
+      {cx:1,cy:1,v:b,h:r,diag:32}
+    ];
+    for(const co of corners){
+      const dx=co.cx*(s-db), dy=co.cy*(s-db);
+      const sx=co.cx*(s-sb), sy=co.cy*(s-sb);
+      if(co.v && co.h) piece(sx,sy,sb,sb,dx,dy,db,db);
+      else if(co.v) piece(sb,sy,sb,sb,dx,dy,db,db);
+      else if(co.h) piece(sx,sb,sb,sb,dx,dy,db,db);
+      else if(!(mask & co.diag)) piece(sx,sy,sb,sb,dx,dy,db,db);
+    }
+    g.globalAlpha=1;
+  }
+  _roadCanvases.set(key,c);
+  return c;
+}
+function roadTexture(material, mask){
+  const id=String(material);
+  const e=ROAD_PALETTE[id]; if(!e) return null;
+  const m=e.edge ? (mask|0) : 0, key=id+"|"+m;
+  let tex=_roadThreeTextures.get(key);
+  if(tex) return tex;
+  const canvas=roadTileCanvas(material,m);
+  if(!canvas) return null;
+  tex=new THREE.CanvasTexture(canvas);
+  tex.colorSpace=THREE.SRGBColorSpace;
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  tex.needsUpdate=true;
+  _roadThreeTextures.set(key,tex);
+  return tex;
+}
+function roadPattern(material, mask){
+  if(!roadReady) return null;
+  const id=String(material), e=ROAD_PALETTE[id]; if(!e) return null;
+  const m=e.edge ? (mask|0) : 0, key=id+"|"+m;
+  const canvas=roadTileCanvas(material,m); if(!canvas) return null;
+  let pat=_roadPatterns.get(key);
+  if(!pat){
+    try{ pat=ctx.createPattern(canvas,"repeat"); }catch(_){ return null; }
+    if(!pat) return null;
+    _roadPatterns.set(key,pat);
+  }
+  try{
+    const sc=Math.max(0.001, cam.zoom/(canvas.width||40));
+    const ox=_roadPlanOrigin ? _roadPlanOrigin[0] : 0;
+    const oy=_roadPlanOrigin ? _roadPlanOrigin[1] : 0;
+    if(pat.setTransform && (pat._zoom!==sc || pat._ox!==ox || pat._oy!==oy)){
+      pat.setTransform(new DOMMatrix().translate(ox,oy).scale(sc,sc));
+      pat._zoom=sc; pat._ox=ox; pat._oy=oy;
+    }
+  }catch(_){}
+  return pat;
+}
+function isRoadCell(cell){
+  return !!cell && !!ROAD_PALETTE[String(cell.material)] && !!roadImages[String(cell.material)];
 }
 const SOIL_TOP = "#6f4c34";
 // TGrid overlay: high-byte 0x80 is the game's default stone-paved ground;
@@ -271,7 +444,11 @@ const models2dCanvas = $("models2d"), mctx = models2dCanvas.getContext("2d");
 const iconImageCache = new Map();
 const iconAlphaCache = new Map();
 const ICON_IMAGE_CACHE_LIMIT = 256;
-const SITE_SPRITE_CACHE_LIMIT = 2048;
+const SITE_SPRITE_CACHE_LIMIT = 1024;
+const ICON_ALPHA_CACHE_LIMIT = 256;
+const FALLBACK_ICON_CACHE_LIMIT = 64;
+const BIO_SPRITE_CACHE_LIMIT = 192;
+const FISH_OUTLINE_CACHE_LIMIT = 512;
 function trimMapCache(map, limit){
   while(map.size > limit){
     const oldest = map.keys().next().value;
@@ -308,6 +485,8 @@ function siteModelKeyUncached(e){
   // full cactus tree.
   if(kind==="item" || kind==="collectible") return "";
   const cfg=String(e.config_id||0);
+  // 塔法营地(80051) is another entity of the central-plaza model.
+  if(cfg==="80051") return "custom/youlin-plaza";
   // Dedicated low-poly ore meshes (faceted rock + crystal clusters), instead
   // of the old block-stack fallback.
   if(cfg==="39001") return "custom/ore-iron";
@@ -405,13 +584,13 @@ function terrainOccluded(gx,gy,baseH){
   // and was falsely hiding creature icons. Skip that cheap occlusion test there.
   if(cam.pitch > 74*DEG) return false;
   const s=Math.sin(cam.yaw), c=Math.cos(cam.yaw), sp=Math.sin(cam.pitch), cp=Math.cos(cam.pitch);
-  const dist=Math.max(1,cam.dist||340);
+  const dist=cameraDistance();
   const px=gx, py=baseH+0.45, pz=-gy;
   if(cam.ortho){
     // Orthographic view: rays are parallel to the view direction, so march
     // away from the icon toward the camera with a fixed direction.
-    const dx=s*sp, dy=cp, dz=c*sp;
-    const k=0.6/Math.max(.2,sp);
+    const dx=s*cp, dy=sp, dz=c*cp;
+    const k=0.6/Math.max(.2,cp);
     const maxY=(state.maxHeight||8)*unitH+6;
     for(let i=1;i<=180;i++){
       const x=px+dx*k*i, y=py+dy*k*i, z=pz+dz*k*i;
@@ -423,7 +602,7 @@ function terrainOccluded(gx,gy,baseH){
     }
     return false;
   }
-  const ex=cam.tx+dist*s*sp, ey=dist*cp, ez=-cam.tz+dist*c*sp;
+  const ex=cam.tx+dist*s*cp, ey=dist*sp, ez=-cam.tz+dist*c*cp;
   const dx=ex-px, dy=ey-py, dz=ez-pz;
   const len=Math.hypot(dx,dz);
   if(len<1e-6) return false;
@@ -458,7 +637,8 @@ function siteSpriteInfo(e,kind){
 }
 function isPlazaEntity(e){
   if(!e) return false;
-  if(String(e.config_id)==="80046") return true;
+  const cfg=String(e.config_id??"");
+  if(cfg==="80046" || cfg==="80051") return true;
   if(/hexiayingdi/i.test(e.asset_path||"")) return true;
   try { return siteModelKey(e)==="custom/youlin-plaza"; } catch(_) { return false; }
 }
@@ -510,7 +690,7 @@ function buildTerrainDepthMesh(){
     const x=cell.x, y=cell.y, h=cell.h;
     // Stone tops are owned by the textured overlay (skip them here to avoid
     // z-fighting); the plaza footprint is owned by the plaza model itself.
-    if(!isStoneCell(x,y) && !inPlazaFoot(x,y)) quad([x-.5,h,-(y-.5)],[x+.5,h,-(y-.5)],[x+.5,h,-(y+.5)],[x-.5,h,-(y+.5)]);
+    if(!isStoneCell(x,y) && !inPlazaFoot(x,y) && !soilCells.has(x+","+y)) quad([x-.5,h,-(y-.5)],[x+.5,h,-(y-.5)],[x+.5,h,-(y+.5)],[x-.5,h,-(y+.5)]);
     const nH=(nx,ny)=> typeAt(nx,ny)===2 ? 0 : heightAtLevel(nx,ny)*unitH;
     let nh=nH(x-1,y);
     if(nh<h-1e-6) quad([x-.5,nh,-(y-.5)],[x-.5,nh,-(y+.5)],[x-.5,h,-(y+.5)],[x-.5,h,-(y-.5)]);
@@ -656,11 +836,42 @@ function buildGrassBorders(){
   if(models3D.grassMaterial) models3D.grassMaterial.depthWrite=true;
 }
 
+// A context can disappear after successful initialization. Keep the 2D
+// fallback interactive during recovery and invalidate both canvas layers.
+function watchRenderer(layer, isTerrain){
+  const canvas=layer.renderer.domElement;
+  function update(lost){
+    layer.ready=!lost && (isTerrain || !!layer.data);
+    if(isTerrain){ layer.key=""; terrainKey=""; }
+    else { layer.instancesKey=-1; layer.terrainKey=""; }
+    state.mapKey=null;
+    scheduleRedraw(true);
+  }
+  canvas.addEventListener("webglcontextlost",event=>{
+    event.preventDefault();
+    update(true);
+    // Detach Three.js disposal hooks while they still belong to the lost
+    // context. Otherwise the next terrain rebuild deletes the old buffers
+    // through the restored context. CPU-side data remains reusable.
+    const resources=new Set();
+    layer.scene.traverse(obj=>{
+      if(obj.isInstancedMesh) resources.add(obj);
+      if(obj.geometry) resources.add(obj.geometry);
+      if(obj.material) resources.add(obj.material);
+    });
+    for(const resource of resources) resource.dispose();
+    if(layer.atlasTex) layer.atlasTex.dispose();
+  });
+  canvas.addEventListener("webglcontextrestored",()=>update(false));
+  if(layer.renderer.getContext().isContextLost()) update(true);
+}
 function initModels3D(){
   if(!window.THREE) return;
   const c3d=document.getElementById("models3d");
   if(!c3d) return;
-  const renderer=new THREE.WebGLRenderer({canvas:c3d,alpha:true,antialias:true});
+  let renderer;
+  try{ renderer=new THREE.WebGLRenderer({canvas:c3d,alpha:true,antialias:true}); }
+  catch(_){ return; }
   renderer.setClearColor(0x000000,0);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.enabled=true;
@@ -699,9 +910,10 @@ function initModels3D(){
     stoneMaterial.map=tex; stoneMaterial.color.set(0xffffff); stoneMaterial.needsUpdate=true;
   });
   models3D={renderer,scene,camera,material,stationMaterial,terrainMaterial,stoneMaterial,grassMaterial,shadowCatcherMaterial,ambient,sun:dl,fill,terrainMesh:null,shadowCatcher:null,seaShadow:null,stoneMesh:null,grassMesh:null,terrainKey:"",stoneKey:"",instancesKey:-1,meshes:new Map(),data:null,ready:false,c3d,sizeKey:""};
+  watchRenderer(models3D,false);
   applyThemeLighting();
   fetch("/map-assets/models-3d.json").then(r=>r.json()).then(data=>{
-    models3D.data=data; models3D.ready=true; scheduleIconRedraw();
+    models3D.data=data; models3D.ready=!renderer.getContext().isContextLost(); scheduleIconRedraw();
   }).catch(()=>{});
 }
 
@@ -799,10 +1011,10 @@ function buildModelGeometryM3D(key){
 // rigid camera, so feed the same transform to WebGL as a projection matrix.
 function projection3DM(){
   const c=Math.cos(cam.yaw), s=Math.sin(cam.yaw), sp=Math.sin(cam.pitch), cp=Math.cos(cam.pitch);
-  const dist=Math.max(1, cam.dist||340), zoom=cam.zoom, tx=cam.tx, tz=cam.tz;
+  const dist=cameraDistance(), zoom=cam.zoom, tx=cam.tx, tz=cam.tz;
   const rX=[c,0,-s, -c*tx - s*tz];
   const rY=[sp*s,-cp,sp*c, -sp*s*tx + sp*c*tz];
-  const rD=[-sp*s,-cp,-sp*c, dist + sp*s*tx - sp*c*tz];
+  const rD=[-cp*s,0,-cp*c, dist + cp*s*tx - cp*c*tz];
   const m=new THREE.Matrix4();
   if(cam.ortho){
     // No perspective divide: x/y come straight from the rotated view plane and
@@ -887,17 +1099,83 @@ function _modelInstancesKey(instances){
   return h;
 }
 
+// Subtle watermark text baked as model-local textured geometry. Using the
+// same instance matrices as the roof/plaza model means the decal is flush on
+// the real surface (no floating plane, no mirrored back-face).
+function modelDecalSpec(key){
+  if(key==="custom/youlin-center"){
+    const a=28.217*Math.PI/180;
+    // Small central text patch, transparent and flush on the south roof slope.
+    // Keep it away from the trees/chimney at the roof edges to avoid clipping.
+    return {w:4.2,d:0.86,x:0,y:3.0207+0.003*Math.cos(a),z:1.025+0.003*Math.sin(a),tilt:a-Math.PI/2,color:"rgba(6,24,12,0.09)",bg:null};
+  }
+  if(key==="custom/youlin-plaza") return {w:18.0,d:4.2,x:0,y:0.13,z:10.4,color:"rgba(86,88,82,0.08)",bg:null};
+  return null;
+}
+function modelDecalTexture(key){
+  const spec=modelDecalSpec(key);
+  const c=document.createElement("canvas"); c.width=1024; c.height=256;
+  const g=c.getContext("2d");
+  g.clearRect(0,0,c.width,c.height);
+  if(spec.bg){ g.fillStyle=spec.bg; g.fillRect(0,0,c.width,c.height); }
+  g.fillStyle=spec.color;
+  g.font='600 58px "Microsoft YaHei","Noto Sans SC",sans-serif';
+  g.textAlign="center"; g.textBaseline="middle";
+  g.fillText("开源软件，免费发布，收费侵权。", c.width/2, c.height/2);
+  const t=new THREE.CanvasTexture(c);
+  t.minFilter=THREE.LinearFilter; t.magFilter=THREE.LinearFilter; t.generateMipmaps=false;
+  return t;
+}
+function modelDecalGeometry(key){
+  const spec=modelDecalSpec(key);
+  const entry=models3D.data[key];
+  const g=new THREE.PlaneGeometry(spec.w,spec.d);
+  if(spec.tilt!=null){
+    g.rotateX(spec.tilt);
+  }else{
+    g.rotateX(-Math.PI/2);
+    g.rotateY(Math.PI);
+  }
+  g.translate(spec.x,spec.y,spec.z);
+  // model geometry is normalized to height 1 (then instance-scaled by h), so
+  // the decal must use the same rawH/center transform to stay on the surface.
+  let minx=1e9,miny=1e9,minz=1e9,maxx=-1e9,maxy=-1e9,maxz=-1e9;
+  for(const part of entry.parts||[]){
+    const pg=partGeometryM3D(part); if(!pg) continue;
+    const pp=pg.getAttribute("position");
+    if(pp) for(let i=0;i<pp.count;i++){
+      const x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i);
+      if(x<minx)minx=x; if(x>maxx)maxx=x;
+      if(y<miny)miny=y; if(y>maxy)maxy=y;
+      if(z<minz)minz=z; if(z>maxz)maxz=z;
+    }
+    pg.dispose();
+  }
+  const rawH=Math.max(.001,maxy-miny), ns=1/rawH;
+  if(entry.preserveXZ) g.translate(0,-miny,0);
+  else g.translate(-(minx+maxx)/2,-miny,-(minz+maxz)/2);
+  g.scale(ns,ns,ns);
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+function modelDecalMaterial(key){
+  const spec=modelDecalSpec(key);
+  return new THREE.MeshBasicMaterial({map:modelDecalTexture(key),transparent:!spec.bg,opacity:1,depthWrite:!!spec.bg,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+}
+
 function renderModels3D(instances){
   if(!models3D || !models3D.ready || !VW || !VH || !window.THREE) return;
   const {renderer,scene,camera,material}=models3D;
   const planMode=isPlanMode();
-  // Top-down orthographic makes coplanar model parts and terrain overlays
-  // flicker badly. In plan view draw the model meshes as a stable painted
-  // layer (no depth test), and hide the terrain depth/stone/grass overlays.
-  if(material){ material.depthTest=!planMode; material.depthWrite=!planMode; }
-  if(models3D.stationMaterial){ models3D.stationMaterial.depthTest=!planMode; models3D.stationMaterial.depthWrite=!planMode; }
-  if(models3D.playerOutlineMat) models3D.playerOutlineMat.depthTest=!planMode;
-  const tkey=String(state.terrainId||"")+"|"+terrainCells.length+"|"+unitH+"|"+(state.maxHeight||0)+"|"+(plazaFoot?Math.round(plazaFoot.x0)+","+Math.round(plazaFoot.y0):"");
+  // Near-90° free view has the same coplanar z-fighting as plan view (the
+  // plaza layers, crop/soil models and terrain depth overlays nearly overlap).
+  // Switch to the stable depthless model layer above 80° too; plan mode keeps
+  // its full depthless look.
+  const nearTop=planMode || Math.sin(cam.pitch) > 0.9848; // >80 degrees
+  if(material){ material.depthTest=!nearTop; material.depthWrite=!nearTop; }
+  if(models3D.stationMaterial){ models3D.stationMaterial.depthTest=!nearTop; models3D.stationMaterial.depthWrite=!nearTop; }
+  if(models3D.playerOutlineMat) models3D.playerOutlineMat.depthTest=!nearTop;
+  const tkey=String(state.terrainId||"")+"|"+terrainCells.length+"|"+soilKey+"|"+unitH+"|"+(state.maxHeight||0)+"|"+(plazaFoot?Math.round(plazaFoot.x0)+","+Math.round(plazaFoot.y0):"");
   if(models3D.terrainKey!==tkey){
     models3D.terrainKey=tkey;
     buildTerrainDepthMesh();
@@ -947,11 +1225,27 @@ function renderModels3D(instances){
     }
     const mesh=info.mesh;
     mesh.count=arr.length;
+    let decalInfo=null;
+    if(key==="custom/youlin-center" || key==="custom/youlin-plaza"){
+      if(!models3D.decalMeshes) models3D.decalMeshes=new Map();
+      decalInfo=models3D.decalMeshes.get(key);
+      if(!decalInfo || decalInfo.capacity<arr.length){
+        if(decalInfo){ scene.remove(decalInfo.mesh); if(decalInfo.mesh.dispose) decalInfo.mesh.dispose(); }
+        const dm=new THREE.InstancedMesh(modelDecalGeometry(key),modelDecalMaterial(key),Math.max(1,arr.length));
+        dm.frustumCulled=false; dm.renderOrder=4; dm.castShadow=false; dm.receiveShadow=false;
+        dm.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        scene.add(dm);
+        decalInfo={mesh:dm,capacity:Math.max(1,arr.length)};
+        models3D.decalMeshes.set(key,decalInfo);
+      }
+      decalInfo.mesh.count=arr.length;
+      decalInfo.mesh.visible=true;
+    }
     const h=models3D.data[key].h;
     const yawOff=models3D.data[key].yawOffset||0;
     const m=_m3Tmp.m, q=_m3Tmp.q, up=_m3Tmp.up, pos=_m3Tmp.pos, scale=_m3Tmp.scale, color=_m3Tmp.color;
     const sx=models3D.data[key].scaleXZ||1;
-    const yoff=models3D.data[key].yOffset||0;
+    const yoff=(models3D.data[key].yOffset||0)+(key==="custom/youlin-plaza" ? 0.18 : 0);
     for(let i=0;i<arr.length;i++){
       const ent=arr[i];
       q.setFromAxisAngle(up, (ent.yaw||0)+yawOff);
@@ -959,6 +1253,7 @@ function renderModels3D(instances){
       scale.set(h*sx,h,h*sx);
       m.compose(pos, q, scale);
       mesh.setMatrixAt(i,m);
+      if(decalInfo) decalInfo.mesh.setMatrixAt(i,m);
       if(key==="custom/player-cap"){
         _m3Tmp.outline.copy(m).scale(pos.set(1.012,1.012,1.012));
         playerOutlineMats.push(_m3Tmp.outline.clone());
@@ -967,13 +1262,18 @@ function renderModels3D(instances){
       mesh.setColorAt(i,color.setRGB(t[0],t[1],t[2]));
     }
     mesh.instanceMatrix.needsUpdate=true;
+    if(decalInfo) decalInfo.mesh.instanceMatrix.needsUpdate=true;
     if(mesh.instanceColor) mesh.instanceColor.needsUpdate=true;
     mesh.visible=true;
    }
    syncPlayerOutlines(playerOutlineMats);
    for(const [key,info] of models3D.meshes){
     if(!groups.has(key)) info.mesh.count=0;
+    // Depthless plan/near-top layer: draw the plaza slab before buildings.
+    // Otherwise the later plaza floor quads overdraw roofs while shadows remain.
+    if(key==="custom/youlin-plaza") info.mesh.renderOrder=-5;
    }
+   if(models3D.decalMeshes) for(const [key,di] of models3D.decalMeshes) if(!groups.has(key)) di.mesh.count=0;
    models3D.renderer.shadowMap.needsUpdate=true;
   }
   if(models3D.sun && state.meta && state.meta.grid_region){
@@ -986,11 +1286,11 @@ function renderModels3D(instances){
     const sc=sun.shadow.camera;
     sc.left=-r; sc.right=r; sc.top=r; sc.bottom=-r; sc.near=.5; sc.far=r*4+maxH*2; sc.updateProjectionMatrix();
   }
-  if(models3D.shadowCatcher) models3D.shadowCatcher.visible=!planMode;
-  if(models3D.seaShadow) models3D.seaShadow.visible=!planMode;
-  if(models3D.terrainMesh) models3D.terrainMesh.visible=!planMode;
-  if(models3D.stoneMesh) models3D.stoneMesh.visible=!planMode;
-  if(models3D.grassMesh) models3D.grassMesh.visible=!planMode;
+  if(models3D.shadowCatcher) models3D.shadowCatcher.visible=!nearTop;
+  if(models3D.seaShadow) models3D.seaShadow.visible=!nearTop;
+  if(models3D.terrainMesh) models3D.terrainMesh.visible=!nearTop;
+  if(models3D.stoneMesh) models3D.stoneMesh.visible=!nearTop;
+  if(models3D.grassMesh) models3D.grassMesh.visible=!nearTop;
   const m=projection3DM();
   camera.projectionMatrix.copy(m);
   camera.projectionMatrixInverse.copy(m).invert();
@@ -1333,7 +1633,8 @@ function cellKey(x,y){ return Math.round(x)+","+Math.round(y); }
 function cropSoilSet(entities){
   const out=[]; const set=new Set();
   for(const e of (entities||[])){
-    if(!e.grid_xy || kindOf(e)!=="crop") continue;
+    if(!e.grid_xy) continue;
+    if(kindOf(e)!=="crop" && !isSoilPile(e)) continue;
     const key=cellKey(e.grid_xy[0],e.grid_xy[1]);
     if(!set.has(key)){ set.add(key); out.push(key); }
   }
@@ -1348,6 +1649,8 @@ function cropSoilSet(entities){
 function isOriginGhost(e){
   const w=e.world_xyz;
   if(!w || Math.abs(w[0])>=3 || Math.abs(w[1])>=3 || Math.abs(w[2])>=3) return false;
+  // Fish at a travel-map origin are not shop or scene placeholders.
+  if(kindOf(e)==="fish") return false;
   const g=Number(e.guid)||0;
   return g>=1e15;
 }
@@ -1367,29 +1670,63 @@ function isStationHelper(e){
     cfg==="150363" || a.includes("1502bigua_shiheyigongjujia") ||
     cfg==="20025" || a.includes("xiaofenbobodanhao");
 }
-// A small fish shadow is a school: 5-6 small-shadow entity instances at the
-// same grid represent ONE shadow. The renderer already merges them with this
-// key; counts/filters must use the same identity.
 function fishShadowClassOf(e){
-  const a=String(e&&e.asset_path||"").toLowerCase();
-  return (a.includes("bigshadow")||a.includes("_big"))?"big":(a.includes("mediumshadow")?"medium":(a.includes("smallshadow")?"small":"medium"));
+  const a=String(e.asset_path||"").toLowerCase();
+  if(a.includes("smallshadow") || Number(e.config_id)===1) return "small";
+  if(a.includes("bigshadow") || a.includes("_big") || Number(e.config_id)===3) return "big";
+  return "medium";
 }
-function fishShadowGroupKey(e){
-  if(!e || !e.grid_xy) return "";
-  return fishShadowClassOf(e)+"|"+Number(e.grid_xy[0]).toFixed(2)+"|"+Number(e.grid_xy[1]).toFixed(2);
+// Build one index from surviving entities. Never infer species from position:
+// several fish can share a grid, and config 1/2/3 describes a shadow only.
+function indexFish(d){
+  const previous=state.fishInfoByGuid.get(state.selected);
+  const byShadow=new Map(), groups=new Map();
+  for(const fg of d.fish_groups||[]){
+    for(const guid of fg.shadow_guids||[]) byShadow.set(String(guid),fg);
+  }
+  state.fishInfoByGuid=new Map();
+  for(const e of d.entities||[]){
+    if(kindOf(e)!=="fish" || e.guid==null || e.guid==="" || state.byGuid.get(e.guid)!==e) continue;
+    if(!Number.isFinite(e.grid_xy?.[0]) || !Number.isFinite(e.grid_xy?.[1])) continue;
+    if(state.contained.has(e.guid) || isHiddenEntity(e) || isStationHelper(e)) continue;
+    const source=byShadow.get(String(e.guid));
+    const direct=!source && !/shadow/i.test(e.asset_path||"") && Number(e.config_id)>3;
+    const cfg=direct ? e.config_id : source?.fish_config;
+    const matched=source?.matched!==false && Number.isSafeInteger(Number(cfg)) && Number(cfg)>3;
+    // Legacy snapshots without a group table can still represent a small
+    // school. An ordinary shadow is always independent, even at the same spot.
+    const key=source || (!direct && fishShadowClassOf(e)==="small"
+      ? "school:"+e.grid_xy[0].toFixed(2)+","+e.grid_xy[1].toFixed(2) : e);
+    let fg=groups.get(key);
+    if(!fg){
+      const info=direct ? {...e, star:e.star??e.virtual_stars, size_scale:e.size_scale??e.sizeScale,
+        rainbow:e.rainbow || bioIsRainbow(e)} : source;
+      fg={...(matched?info:{}), fish_config:matched?cfg:null, shadow_guids:[]};
+      groups.set(key,fg);
+    }
+    fg.shadow_guids.push(e.guid);
+    state.fishInfoByGuid.set(e.guid,fg);
+  }
+  state.fishGroups=[...groups.values()];
+  const current=state.fishInfoByGuid.get(state.selected);
+  if(previous && (!current || String(previous.fish_config)!==String(current.fish_config) ||
+    (previous.logical_fish_id && String(previous.logical_fish_id)!==String(current.logical_fish_id)))) state.selected=null;
+  if(current && state.selected!=null) state.selected=current.shadow_guids[0];
+  if(state.noticeFish!==state.selected) state.noticeFish=null;
+}
+function fishRepresentative(e){
+  return e.guid!=null && state.fishInfoByGuid.get(e.guid)?.shadow_guids[0]===e.guid && state.byGuid.get(e.guid)===e;
 }
 function fishShadowCounts(entities){
-  let entityCount=0; const keys=new Set();
-  for(const e of (entities||[])){
+  let entityCount=0, groupCount=0;
+  for(const e of entities||[]){
     if(kindOf(e)!=="fish") continue;
     entityCount++;
-    const key=fishShadowGroupKey(e);
-    keys.add(key || ("guid:"+(e.guid??entityCount)));
+    if(fishRepresentative(e)) groupCount++;
   }
-  return {entityCount, groupCount:keys.size};
+  return {entityCount,groupCount};
 }
 function kindCountsFrom(data){
-  const fishSeen=new Set();
   const counts={};
   let reefHoles=0;
   const contained=computeContained(data.entities||[]).set;
@@ -1400,11 +1737,7 @@ function kindCountsFrom(data){
     const k=kindOf(e);
     if(DECORATION_KINDS.has(k) || IGNORED_KINDS.has(k)) continue;
     if(k==="reef"){ reefHoles++; continue; }
-    if(k==="fish"){
-      const fk=fishShadowGroupKey(e);
-      if(fk && fishSeen.has(fk)) continue;
-      if(fk) fishSeen.add(fk);
-    }
+    if(k==="fish" && state.data===data && !fishRepresentative(e)) continue;
     counts[k]=(counts[k]||0)+1;
   }
   if(reefHoles){
@@ -1425,10 +1758,18 @@ function decodeTerrain(meta){
   // grid_levels_b64 field was only cliff-edge corner levels; fall back to it
   // if an old terrain.json is still on disk.
   const heights=decodeB64(meta.grid_heights_b64 || meta.grid_levels_b64);
-  unitH = Number(meta.height_unit)||2.0;
+  // One terrain height level is 0.6 m and one map cell is 0.6 m. Older terrain
+  // caches stored height_unit=2.0 (a 2x visual exaggeration); ignore that and
+  // use the physical scale so one level is one cell high.
+  unitH = Math.max(0.1, (Number(meta.height_scale_m)||0.6)/0.6);
   levelGrid = {x0,y0,w,h,data:heights};
   typeGrid = {x0,y0,w,h,data:types};
   overlayGrid = meta.grid_overlay_b64 ? {x0,y0,w,h,data:decodeB64(meta.grid_overlay_b64)} : null;
+  materialGrid = null;
+  if(meta.grid_material_b64){
+    const md = decodeB64(meta.grid_material_b64);
+    if(md && md.length===w*h*2) materialGrid={x0,y0,w,h,data:md};
+  }
   terrainCells = [];
   terrainSortedYaw = null;
   let maxHeight=0;
@@ -1451,7 +1792,10 @@ function decodeTerrain(meta){
     const pmSides = pm ? [shade(sideBase,0.72), shade(sideBase,0.94), shade(sideBase,0.86), shade(sideBase,0.62)] : null;
     const sx = pm ? pmSides[0] : shade(color,0.78);
     const sz = pm ? pmSides[3] : shade(color,0.64);
-    terrainCells.push({x:x0+i, y:y0+j, t, lv, h, color, pmTop:color, pmSides, sx, sz});
+    const mi=materialGrid ? (j*w+i)*2 : -1;
+    const material=mi>=0 ? materialGrid.data[mi] : 0;
+    const materialVariant=mi>=0 ? materialGrid.data[mi+1] : 0;
+    terrainCells.push({x:x0+i, y:y0+j, t, lv, h, color, material, materialVariant, pmTop:color, pmSides, sx, sz});
   }
   // Cache all camera-independent neighbor/wall data once. This keeps the full
   // terrain (all cliff sides, labels, full DPR) while removing per-frame
@@ -1505,8 +1849,9 @@ function heightAtLevel(ix, iy){
 const _camMathCache={yaw:NaN,pitch:NaN,zoom:NaN,dist:NaN,tx:NaN,tz:NaN,panX:NaN,panY:NaN,VW:NaN,VH:NaN,ortho:null,c:1,s:0,sp:0,cp:1};
 function cameraMath(){
   const m=_camMathCache;
-  if(m.yaw!==cam.yaw||m.pitch!==cam.pitch||m.zoom!==cam.zoom||m.tx!==cam.tx||m.tz!==cam.tz||m.panX!==cam.panX||m.panY!==cam.panY||m.VW!==VW||m.VH!==VH||m.ortho!==!!cam.ortho||m.dist!==Math.max(1,cam.dist||340)){
-    m.yaw=cam.yaw; m.pitch=cam.pitch; m.zoom=cam.zoom; m.tx=cam.tx; m.tz=cam.tz; m.panX=cam.panX; m.panY=cam.panY; m.VW=VW; m.VH=VH; m.ortho=!!cam.ortho; m.dist=Math.max(1,cam.dist||340);
+  const cd=cameraDistance();
+  if(m.yaw!==cam.yaw||m.pitch!==cam.pitch||m.zoom!==cam.zoom||m.tx!==cam.tx||m.tz!==cam.tz||m.panX!==cam.panX||m.panY!==cam.panY||m.VW!==VW||m.VH!==VH||m.ortho!==!!cam.ortho||m.dist!==cd){
+    m.yaw=cam.yaw; m.pitch=cam.pitch; m.zoom=cam.zoom; m.tx=cam.tx; m.tz=cam.tz; m.panX=cam.panX; m.panY=cam.panY; m.VW=VW; m.VH=VH; m.ortho=!!cam.ortho; m.dist=cd;
     m.c=Math.cos(cam.yaw); m.s=Math.sin(cam.yaw); m.sp=Math.sin(cam.pitch); m.cp=Math.cos(cam.pitch);
   }
   return m;
@@ -1519,7 +1864,7 @@ function projXZ(x, y, h){
     return [m.VW/2+m.panX+xr*m.zoom, m.VH/2+m.panY+(zr*sp-h*cp)*m.zoom, zr, 1];
   }
   const dist=m.dist;
-  const depth=Math.max(dist-(zr*sp+h*cp), 1);
+  const depth=Math.max(dist-zr*cp, 1);
   const k=m.zoom*dist/depth;
   return [m.VW/2+m.panX+xr*k, m.VH/2+m.panY+(zr*sp-h*cp)*k, zr, dist/depth];
 }
@@ -1529,7 +1874,7 @@ function projXZ(x, y, h){
 // centroid.
 function screenToWorldAtHeight(cx,cy,h){
   const c=Math.cos(cam.yaw), s=Math.sin(cam.yaw), sp=Math.sin(cam.pitch), cp=Math.cos(cam.pitch);
-  const dist=Math.max(1, cam.dist||340), zoom=cam.zoom;
+  const dist=cameraDistance(), zoom=cam.zoom;
   const u=cx-(VW/2+cam.panX), v=cy-(VH/2+cam.panY);
   if(cam.ortho){
     const xr=u/zoom, zr=(v/zoom+h*cp)/Math.max(1e-6,sp);
@@ -1537,9 +1882,8 @@ function screenToWorldAtHeight(cx,cy,h){
     return {x:cam.tx+dx, y:cam.tz-dz};
   }
   const t=v/(zoom*dist);
-  const B=(t*dist + 2*h*cp)/(1+t);
-  const zr=(B-h*cp)/sp;
-  const depth=Math.max(1,dist-B);
+  const zr=(t*dist + h*cp)/Math.max(1e-6, sp + t*cp);
+  const depth=Math.max(1,dist-zr*cp);
   const k=zoom*dist/depth;
   const xr=u/k;
   const dx=xr*c+zr*s, dz=-xr*s+zr*c;
@@ -1566,19 +1910,28 @@ function keepViewCenterPivot(pivot){
 function rotateAroundViewCenter(dYaw, dPitch){
   if(isPlanMode()) return;
   if(viewLock && dYaw) return;
-  const pivot=viewCenterPivot();
+  // Standard orbit: the camera target is the screen centre and the rotation
+  // pivot. Do not compensate with lens-shift pan; that made the whole map
+  // appear to scale/drift while rotating.
   cam.yaw += dYaw;
   if(dPitch) cam.pitch=clamp(cam.pitch+dPitch, 28*DEG, 82*DEG);
-  keepViewCenterPivot(pivot);
+}
+function panTargetByScreen(dx,dy){
+  if(!dx && !dy) return;
+  const p0=screenToWorldAtHeight(VW/2,VH/2,0);
+  const p1=screenToWorldAtHeight(VW/2+dx,VH/2+dy,0);
+  cam.tx += p0.x-p1.x;
+  cam.tz += p0.y-p1.y;
+  cam.panX=0; cam.panY=0;
 }
 function zoomForBounds(x0,x1,y0,y1,hmax){
   const c=Math.cos(cam.yaw), s=Math.sin(cam.yaw), sp=Math.sin(cam.pitch), cp=Math.cos(cam.pitch);
-  const dist=Math.max(1, cam.dist||340);
+  const dist=cameraDistance();
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
   for(const x of [x0,x1]) for(const y of [y0,y1]) for(const h of [0,hmax]){
     const dx=x-cam.tx, dz=-(y-cam.tz);
     const xr=dx*c-dz*s, zr=dx*s+dz*c;
-    const depth=Math.max(dist-(zr*sp+h*cp), 1);
+    const depth=Math.max(dist-zr*cp, 1);
     const k=dist/depth; // zoom = 1
     const sx=xr*k, sy=(zr*sp-h*cp)*k;
     minX=Math.min(minX,sx); maxX=Math.max(maxX,sx); minY=Math.min(minY,sy); maxY=Math.max(maxY,sy);
@@ -1593,64 +1946,77 @@ function islandBox(){
   }
   return DEFAULT_ISLAND;
 }
-// Scale camera distance with the map so perspective stays natural (not a
-// fisheye) and every map gets a similar strength of perspective.
-function ensureCameraDistance(){
-  const b=islandBox();
-  // 1.8x gives a clearly visible perspective/ortho toggle difference while
-  // staying well short of the 1.0x wide-angle distortion.
-  cam.dist=Math.max(340, Math.hypot(b.x1-b.x0, b.y1-b.y0)*1.8);
-}
-// Exact fit for the current perspective camera: project the actual terrain
-// cells (top and bottom corners) and solve zoom/pan from their screen bounds.
-// A bounding box with the maximum map height overestimates and leaves the map
-// too small, so use the real cells when available.
-function fitZoomForTerrain(){
-  const c=Math.cos(cam.yaw), s=Math.sin(cam.yaw), sp=Math.sin(cam.pitch), cp=Math.cos(cam.pitch);
-  const dist=Math.max(1, cam.dist||340);
-  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-  const include=(x,y,h)=>{
-    const dx=x-cam.tx, dz=-(y-cam.tz);
-    const xr=dx*c-dz*s, zr=dx*s+dz*c;
-    const depth=Math.max(dist-(zr*sp+h*cp), 1);
-    const k=cam.ortho ? 1 : dist/depth;
-    const sx=xr*k, sy=(zr*sp-h*cp)*k;
-    minX=Math.min(minX,sx); maxX=Math.max(maxX,sx); minY=Math.min(minY,sy); maxY=Math.max(maxY,sy);
-  };
-  if(terrainCells.length){
-    for(const cell of terrainCells){
-      for(const dx of [-0.5,0.5]) for(const dy of [-0.5,0.5]){
-        include(cell.x+dx, cell.y+dy, 0);
-        include(cell.x+dx, cell.y+dy, cell.h);
-      }
+// Fit the whole island by moving the fitted camera distance. After the fit,
+// user zoom changes focal length only (optical zoom), so close inspection does
+// not turn the map into a wide-angle/dolly view.
+function fitDistanceForMap(protectFish=false){
+  // Fit visible fish on first view and Home only. Follow and manual drags keep their targets.
+  const fish=[], bounds=state.meta?.island_bounds;
+  if(protectFish && state.data && bounds?.length===4){
+    for(const e of frameEntities.get(state.data) || state.data.entities || []){
+      const xy=e.grid_xy;
+      if(xy && Number.isFinite(xy[0]) && Number.isFinite(xy[1]) &&
+         kindOf(e)==="fish" && insideIslandMargin(e,bounds) && !isHiddenEntity(e)) fish.push(xy);
     }
-  } else {
-    const b=islandBox(), hmax=Math.max(3, state.maxHeight||3)*unitH;
-    for(const x of [b.x0,b.x1]) for(const y of [b.y0,b.y1]) for(const h of [0,hmax]) include(x,y,h);
   }
-  const zoom=Math.min(VW*0.94/Math.max(1,maxX-minX), VH*0.9/Math.max(1,maxY-minY));
-  return {zoom, panX:-(minX+maxX)/2*zoom, panY:-(minY+maxY)/2*zoom};
+  // The sidebar and header sit outside #stage in Vientiane.
+  const right=VW, top=0, bottom=VH;
+  const pad=Math.min(76*fishIconScaleValue()+28,right*.18), gap=Math.min(76,(bottom-top)*.18);
+  const b=islandBox();
+  const hmax=Math.max(0,(state.maxHeight||0)*unitH);
+  cam.panX=0; cam.panY=0;
+  let d=Math.max(1,cam.dist||340);
+  for(let i=0;i<8;i++){
+    cam.dist=d;
+    cam.zoom=cameraFocalPx()/d;
+    let maxX=1,maxY=1;
+    const include=(x,y,h)=>{
+      const p=projXZ(x,y,h);
+      maxX=Math.max(maxX,Math.abs(p[0]-VW/2));
+      maxY=Math.max(maxY,Math.abs(p[1]-VH/2));
+    };
+    if(terrainCells.length){
+      for(const cell of terrainCells){
+        for(const dx of [-0.5,0.5]) for(const dy of [-0.5,0.5]){
+          include(cell.x+dx,cell.y+dy,0);
+          include(cell.x+dx,cell.y+dy,cell.h);
+        }
+      }
+    } else {
+      for(const x of [b.x0,b.x1]) for(const y of [b.y0,b.y1]) for(const h of [0,hmax]) include(x,y,h);
+    }
+    let sc=Math.max(maxX/(VW*0.47), maxY/(VH*0.46));
+    for(const [x,y] of fish){
+      const [sx,sy]=projXZ(x,y,.2);
+      if(right>240) sc=Math.max(sc,(sx-VW/2)/Math.max(64,right-pad-VW/2),(VW/2-sx)/Math.max(64,VW/2-pad));
+      if(bottom-top>180) sc=Math.max(sc,(sy-VH/2)/Math.max(64,bottom-gap-VH/2),(VH/2-sy)/Math.max(64,VH/2-top-gap));
+    }
+    if(!Number.isFinite(sc)||sc<=0) break;
+    d*=sc;
+    if(Math.abs(sc-1)<0.008) break;
+  }
+  cam.dist=d;
+  cam.zoom=cameraFocalPx()/d;
+  return d;
 }
-function isPlanMode(){ return state.extent==="plan"; }
 function fitIsland(){
   if(!VW||!VH) return;
-  ensureCameraDistance();
   const ib=islandBox();
-  cam.tx=ib.cx; cam.tz=ib.cy;
-  const f=fitZoomForTerrain();
-  cam.zoom=f.zoom; cam.panX=f.panX; cam.panY=f.panY;
+  cam.tx=ib.cx; cam.tz=ib.cy; cam.panX=0; cam.panY=0;
+  fitDistanceForMap(true);
 }
 function fitFollow(){
   if(!VW||!VH) return;
   const p=state.data && state.data.player;
   if(!p || !p.grid_xy) return;
-  ensureCameraDistance();
-  cam.tx=p.grid_xy[0]; cam.tz=p.grid_xy[1];
-  const f=fitZoomForTerrain();
-  cam.zoom=Math.max(2.2, f.zoom*2.4); cam.panX=0; cam.panY=0;
+  cam.tx=p.grid_xy[0]; cam.tz=p.grid_xy[1]; cam.panX=0; cam.panY=0;
+  fitDistanceForMap();
+  cam.zoom=Math.max(2.2, cam.zoom*2.4); // optical zoom, camera stays at fitted distance
 }
+function isPlanMode(){ return state.extent==="plan"; }
+
 function fitForExtent(){
-  if(FOCUS){ ensureCameraDistance(); cam.tx=FOCUS.x; cam.tz=FOCUS.y; if(FOCUS.zoom) cam.zoom=FOCUS.zoom; cam.panX=0; cam.panY=0; return; }
+  if(FOCUS){ cam.tx=FOCUS.x; cam.tz=FOCUS.y; cam.panX=0; cam.panY=0; fitDistanceForMap(); if(FOCUS.zoom) cam.zoom=FOCUS.zoom; return; }
   if(isPlanMode()){ cam.yaw=0; cam.pitch=Math.PI/2; cam.ortho=true; fitIsland(); return; }
   fitIsland();
 }
@@ -1747,7 +2113,7 @@ function darkTerrainCss(css){
 }
 function drawTerrain(force=false){
   if(!VW||!VH) return;
-  const key=[VW,VH,cam.yaw.toFixed(5),cam.pitch.toFixed(5),cam.zoom.toFixed(4),cam.tx.toFixed(3),cam.tz.toFixed(3),cam.panX.toFixed(2),cam.panY.toFixed(2),(cam.dist||0).toFixed(1),cam.ortho?1:0].join("|");
+  const key=[VW,VH,cam.yaw.toFixed(5),cam.pitch.toFixed(5),cam.zoom.toFixed(4),cam.tx.toFixed(3),cam.tz.toFixed(3),cam.panX.toFixed(2),cam.panY.toFixed(2),cameraDistance().toFixed(1),cam.ortho?1:0].join("|");
   if(!force && key===terrainKey) return;
   terrainKey=key;
   const darkTerrain=isDarkTheme();
@@ -1756,25 +2122,30 @@ function drawTerrain(force=false){
   // boundary round-cap strokes below, not by a whole-layer blur.
   canvas.style.filter="none";
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  // GPU terrain draws all land/cliff surfaces. Clear the 2D canvas so the
+  // terrain3d canvas underneath is visible, then draw only icon overlays.
+  if(terrainGL && terrainGL.ready){ ctx.clearRect(0,0,VW,VH); return; }
   const grad=ctx.createLinearGradient(0,0,0,VH);
   if(isDarkTheme()){ grad.addColorStop(0,"#0b2a34"); grad.addColorStop(1,PM_SEA_DARK); }
   else { grad.addColorStop(0,PM_BACKGROUND_TOP); grad.addColorStop(1,PM_BACKGROUND_BOTTOM); }
   ctx.fillStyle=grad; ctx.fillRect(0,0,VW,VH);
-  // GPU terrain (terrain3d) draws all land/cliff surfaces. The 2D canvas is
-  // only the ocean background, so panning/rotating does not re-rasterize 26k
-  // cells. If WebGL is unavailable, fall through to the original 2D renderer.
-  if(terrainGL && terrainGL.ready && !isPlanMode()) return;
+  // If WebGL is unavailable, fall through to the original 2D renderer.
   if(!terrainCells.length) return;
+  refreshRoadLookup();
   const c=Math.cos(cam.yaw), s=Math.sin(cam.yaw), sp=Math.sin(cam.pitch), cp=Math.cos(cam.pitch), zoom=cam.zoom;
   const ox=VW/2+cam.panX, oy=VH/2+cam.panY;
-  const dist=Math.max(1, cam.dist||340);
+  const dist=cameraDistance();
   const pj=(x,y,h)=>{
     const dx=x-cam.tx, dz=-(y-cam.tz); const xr=dx*c-dz*s, zr=dx*s+dz*c;
     if(cam.ortho) return [ox+xr*zoom, oy+(zr*sp-h*cp)*zoom, zr];
-    const depth=Math.max(dist-(zr*sp+h*cp), 1); const k=zoom*dist/depth;
+    const depth=Math.max(dist-zr*cp, 1); const k=zoom*dist/depth;
     return [ox+xr*k, oy+(zr*sp-h*cp)*k, zr];
   };
   const cells=terrainCells;
+  // Pattern phase is anchored to the integer cell grid, not the viewport.
+  // This keeps road textures attached to cells while panning in plan view.
+  const [pgrx0,pgry0]=state.meta.grid_region;
+  _roadPlanOrigin=pj(pgrx0-0.5,pgry0-0.5,0);
   const yawKey=cam.yaw.toFixed(6);
   if(terrainSortedYaw!==yawKey){
     for(const cell of cells){ cell._d=cell.x*s + (-cell.y)*c; }
@@ -1808,7 +2179,7 @@ function drawTerrain(force=false){
     // We do not have a reliable mapping from the TGrid overlay to surface
     // material, so no guessed pavement is drawn at all. Land is grass, crop
     // cells are soil, water/beach/tidal keep their own palette.
-    const topColor=dc(isSoil ? SOIL_TOP : cell.color);
+    const topColor=dc(isSoil ? SOIL_TOP : groundMaterialColor(cell, cell.color));
     const sideX=dc(isSoil ? shade(SOIL_TOP,0.78) : cell.sx);
     const sideZ=dc(isSoil ? shade(SOIL_TOP,0.64) : cell.sz);
     const m=pj(x,y,h*0.5); if(m[0]<-90||m[0]>VW+90||m[1]<-90||m[1]>VH+90) continue;
@@ -1835,7 +2206,14 @@ function drawTerrain(force=false){
     const mx=(p0[0]+p1[0]+p2[0]+p3[0])*.25, my=(p0[1]+p1[1]+p2[1]+p3[1])*.25;
     const grow=0.55;
     const ex=p=>{ const dx=p[0]-mx, dy=p[1]-my, L=Math.hypot(dx,dy)||1; return [p[0]+dx*grow/L, p[1]+dy*grow/L]; };
-    poly([ex(p0),ex(p1),ex(p2),ex(p3)], topColor);
+    if(!inPlazaFoot(cell.x,cell.y)){
+      const tile=(!isSoil && isRoadCell(cell) && cam.zoom>=8) ? roadTileCanvas(cell.material, roadMask(cell)) : null;
+      if(tile){
+        const x0=Math.min(p0[0],p3[0]), y0=Math.min(p0[1],p1[1]);
+        const x1=Math.max(p1[0],p2[0]), y1=Math.max(p2[1],p3[1]);
+        ctx.drawImage(tile,x0,y0,x1-x0,y1-y0);
+      } else poly([ex(p0),ex(p1),ex(p2),ex(p3)], topColor);
+    }
   }
 }
 
@@ -1850,10 +2228,22 @@ function _tgColor(css){
   if(!c){ c=new THREE.Color(css); _terrainGLCss.set(css,c); }
   return c;
 }
-function _tgQuad(pos,col,a,b,c,d,color){
+function _tgQuad(pos,col,a,b,c,d,color,uv){
   const k=_tgColor(color);
-  // two triangles, same winding-agnostic geometry (material is DoubleSide)
-  for(const p of [a,b,c,a,c,d]){ pos.push(p[0],p[1],p[2]); col.push(k.r,k.g,k.b); }
+  const uvs=uv || _tgWhiteUV || [0,0,0,0,0,0,0,0];
+  // two triangles, same winding-agnostic geometry (material is DoubleSide).
+  // UVs are stored as 4 corner pairs; the 6 emitted vertices reuse a/c.
+  const uvOrder=[0,1,2,0,2,3];
+  let i=0;
+  for(const p of [a,b,c,a,c,d]){
+    pos.push(p[0],p[1],p[2]); col.push(k.r,k.g,k.b);
+    const q=uvOrder[i];
+    if(_tgUV){
+      const uu=uvs[q*2], vv=uvs[q*2+1];
+      _tgUV.push(Number.isFinite(uu)?uu:0, Number.isFinite(vv)?vv:0);
+    }
+    i++;
+  }
 }
 function _tgPosQuad(pos,a,b,c,d){
   for(const p of [a,b,c,a,c,d]) pos.push(p[0],p[1],p[2]);
@@ -1871,20 +2261,75 @@ function _tgWall(pos,col,topA,topB,botA,botB,soilColor,grassColor,fracTop){
 // levels; down to y=0 uses the grass base, and below 0 (shore) uses the base
 // colour too. The terrain uses the same layered top/side construction
 // screenshots (dark green bands, lighter tops).
-function _tgLandSide(pos,col,xa,za,xb,zb,botH,topH,baseColor){
+function _tgLandSide(pos,col,xa,za,xb,zb,botH,topH,baseColor,soilColor=null){
+  const base=soilColor ? shade(soilColor,0.70) : baseColor;
   if(botH<0){
     const y1=Math.min(topH,0);
-    if(y1>botH+1e-6) _tgQuad(pos,col,[xa,y1,za],[xb,y1,zb],[xb,botH,zb],[xa,botH,za],baseColor);
+    if(y1>botH+1e-6) _tgQuad(pos,col,[xa,y1,za],[xb,y1,zb],[xb,botH,zb],[xa,botH,za],base);
   }
   const lv=Math.max(0,Math.min(9,Math.round(topH/unitH)));
   for(let k=1;k<=lv;k++){
     const y0=Math.max(botH,(k-1)*unitH), y1=Math.min(topH,k*unitH);
-    if(y1>y0+1e-6) _tgQuad(pos,col,[xa,y1,za],[xb,y1,zb],[xb,y0,zb],[xa,y0,za],PM_ELEVATION[Math.min(k,PM_ELEVATION.length-1)]);
+    if(y1>y0+1e-6) _tgQuad(pos,col,[xa,y1,za],[xb,y1,zb],[xb,y0,zb],[xa,y0,za],soilColor ? shade(soilColor,0.78) : PM_ELEVATION[Math.min(k,PM_ELEVATION.length-1)]);
   }
+}
+function buildRoadAtlas(){
+  if(!roadReady) return null;
+  refreshRoadLookup();
+  const ids=Object.keys(ROAD_PALETTE);
+  const keys=[], seen=new Set();
+  for(const cell of terrainCells){
+    if(!cell || !isRoadCell(cell)) continue;
+    if(cell.t!==0 && cell.t!==3) continue;
+    if(!(cell.t===0 || cell.t===5)) continue;
+    if(inPlazaFoot(cell.x,cell.y) || soilCells.has(cell.x+","+cell.y)) continue;
+    const id=String(cell.material), mask=ROAD_PALETTE[id].edge ? roadMask(cell) : 0;
+    const key=id+"|"+mask;
+    if(!seen.has(key)){ seen.add(key); keys.push(key); }
+  }
+  const TILE=40, PAD=2, CELL=TILE+PAD*2;
+  const n=1+keys.length;
+  const cols=Math.ceil(Math.sqrt(n)), rows=Math.ceil(n/cols);
+  const cv=document.createElement("canvas"); cv.width=cols*CELL; cv.height=rows*CELL;
+  const g=cv.getContext("2d");
+  g.fillStyle="#ffffff"; g.fillRect(0,0,cv.width,cv.height);
+  // white tile (index 0) is sampled by all non-road geometry and terrain sides.
+  const white=[PAD/cv.width, PAD/cv.height, (PAD+TILE)/cv.width, (PAD+TILE)/cv.height];
+  const uvs=new Map();
+  for(let i=0;i<keys.length;i++){
+    const key=keys[i], sep=key.indexOf("|"), id=key.slice(0,sep), mask=parseInt(key.slice(sep+1),10)||0;
+    const tile=roadTileCanvas(id,mask); if(!tile) continue;
+    const col=(i+1)%cols, row=((i+1)/cols)|0;
+    const tx=col*CELL, ty=row*CELL;
+    g.drawImage(tile, col*CELL+PAD, row*CELL+PAD, TILE, TILE);
+    // Bleed the tile edges into the atlas padding so linear filtering at
+    // shared cell edges samples the same tile, not the white background.
+    g.drawImage(tile, 0,0,1,TILE, tx, ty+PAD, PAD, TILE);
+    g.drawImage(tile, TILE-1,0,1,TILE, tx+PAD+TILE, ty+PAD, PAD, TILE);
+    g.drawImage(tile, 0,0,TILE,1, tx+PAD, ty, TILE, PAD);
+    g.drawImage(tile, 0,TILE-1,TILE,1, tx+PAD, ty+PAD+TILE, TILE, PAD);
+    g.drawImage(tile, 0,0,1,1, tx, ty, PAD, PAD);
+    g.drawImage(tile, TILE-1,0,1,1, tx+PAD+TILE, ty, PAD, PAD);
+    g.drawImage(tile, 0,TILE-1,1,1, tx, ty+PAD+TILE, PAD, PAD);
+    g.drawImage(tile, TILE-1,TILE-1,1,1, tx+PAD+TILE, ty+PAD+TILE, PAD, PAD);
+    uvs.set(key,[(col*CELL+PAD)/cv.width,(row*CELL+PAD+TILE)/cv.height,(col*CELL+PAD+TILE)/cv.width,(row*CELL+PAD+TILE)/cv.height,(col*CELL+PAD+TILE)/cv.width,(row*CELL+PAD)/cv.height,(col*CELL+PAD)/cv.width,(row*CELL+PAD)/cv.height]);
+  }
+  const tex=new THREE.CanvasTexture(cv);
+  tex.flipY=false; tex.colorSpace=THREE.SRGBColorSpace;
+  tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;
+  tex.minFilter=THREE.LinearFilter; tex.magFilter=THREE.LinearFilter;
+  tex.needsUpdate=true;
+  return {texture:tex,uvs,whiteUV:white};
 }
 function buildTerrainGL(){
   if(!terrainGL) return;
-  const landPos=[],landCol=[],waterPos=[],waterCol=[],linePos=[];
+  const landPos=[],landCol=[],landUV=[],waterPos=[],waterCol=[],waterUV=[],linePos=[];
+  _tgRoadAtlas=buildRoadAtlas();
+  _tgWhiteUV=_tgRoadAtlas ? _tgRoadAtlas.whiteUV : null;
+  if(terrainGL.atlasTex && terrainGL.atlasTex!==(_tgRoadAtlas && _tgRoadAtlas.texture)){ try{terrainGL.atlasTex.dispose();}catch(_){} }
+  terrainGL.atlasTex=_tgRoadAtlas ? _tgRoadAtlas.texture : null;
+  terrainGL.petitMaterial.map=terrainGL.atlasTex;
+  terrainGL.petitMaterial.needsUpdate=true;
   const seaH=-RIVER_DROP*unitH;
   const [gx0,gy0,gw,gh]=state.meta.grid_region;
   const cx=gx0+gw/2, cz=-(gy0+gh/2), maxH=state.maxHeight*unitH;
@@ -1902,9 +2347,23 @@ function buildTerrainGL(){
     const t=cell.t, lv=cell.lv;
     const water=(t===1||t===4);
     const land=(t===0||t===5);
+    const isSoil=land && soilCells.has(x+","+y);
+    _tgUV=water?waterUV:landUV;
     const pos=water?waterPos:landPos, col=water?waterCol:landCol;
-    const topColor=water?(t===4?PM_SHALLOW:PM_WATER):(t===3?PM_BEACH:(land?PM_ELEVATION[Math.min(lv,PM_ELEVATION.length-1)]:(cell.color||PM_ELEVATION[0])));
-    _tgQuad(pos,col,[x-.5,h,-(y-.5)],[x+.5,h,-(y-.5)],[x+.5,h,-(y+.5)],[x-.5,h,-(y+.5)],topColor);
+    const baseTopColor=isSoil ? SOIL_TOP : (water?(t===4?PM_SHALLOW:PM_WATER):(t===3?PM_BEACH:(land?PM_ELEVATION[Math.min(lv,PM_ELEVATION.length-1)]:(cell.color||PM_ELEVATION[0]))));
+    // Crops and soil pits always keep the dark soil material, even if the
+    // underlying ground material layer says road/asphalt.
+    const topColor=isSoil ? SOIL_TOP : groundMaterialColor(cell, baseTopColor);
+    // Replace the terrain top colour with the road atlas UV. The plaza slab
+    // still owns its footprint; the road texture is part of the one terrain
+    // mesh instead of a separate overlay mesh.
+    let roadUV=null;
+    if(land && !isSoil && _tgRoadAtlas && isRoadCell(cell) && !inPlazaFoot(x,y)){
+      const id=String(cell.material), mask=ROAD_PALETTE[id].edge ? roadMask(cell) : 0;
+      roadUV=_tgRoadAtlas.uvs.get(id+"|"+mask) || null;
+      if(roadUV) _tgQuad(pos,col,[x-.5,h,-(y-.5)],[x+.5,h,-(y-.5)],[x+.5,h,-(y+.5)],[x-.5,h,-(y+.5)],"#ffffff",roadUV);
+    }
+    if(!roadUV && !inPlazaFoot(x,y)) _tgQuad(pos,col,[x-.5,h,-(y-.5)],[x+.5,h,-(y-.5)],[x+.5,h,-(y+.5)],[x-.5,h,-(y+.5)],topColor);
     const sides=[
       {dx:-1,dy:0, topA:[x-.5,h,-(y-.5)], topB:[x-.5,h,-(y+.5)]},
       {dx:1,dy:0,  topA:[x+.5,h,-(y-.5)], topB:[x+.5,h,-(y+.5)]},
@@ -1915,7 +2374,7 @@ function buildTerrainGL(){
       const nh=pmH(x+sd.dx,y+sd.dy);
       if(!(h>nh+1e-6)) continue;
       if(land){
-        _tgLandSide(pos,col,sd.topA[0],sd.topA[2],sd.topB[0],sd.topB[2],nh,h,PM_ELEVATION[0]);
+        _tgLandSide(pos,col,sd.topA[0],sd.topA[2],sd.topB[0],sd.topB[2],nh,h,PM_ELEVATION[0],isSoil?SOIL_TOP:null);
       } else if(water){
         _tgQuad(pos,col,sd.topA,sd.topB,[sd.topB[0],nh,sd.topB[2]],[sd.topA[0],nh,sd.topA[2]],topColor);
         // White waterfall streaks when the water drops to a lower water/tidal
@@ -1934,19 +2393,20 @@ function buildTerrainGL(){
     const old=terrainGL[key];
     if(old){ terrainGL.scene.remove(old); old.geometry.dispose(); terrainGL[key]=null; }
   }
-  const make=(positions,colors,material,order,shadow)=>{
+  const make=(positions,colors,uvs,material,order,shadow)=>{
     if(!positions.length) return null;
     const geo=new THREE.BufferGeometry();
     geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
     geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+    if(uvs && uvs.length) geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
     geo.computeVertexNormals();
     const mesh=new THREE.Mesh(geo,material);
     mesh.frustumCulled=false; mesh.renderOrder=order;
     mesh.castShadow=!!shadow; mesh.receiveShadow=true;
     terrainGL.scene.add(mesh); return mesh;
   };
-  terrainGL.mesh=make(landPos,landCol,terrainGL.petitMaterial,-10,true);
-  terrainGL.waterMesh=make(waterPos,waterCol,terrainGL.petitWaterMaterial,1,false);
+  terrainGL.mesh=make(landPos,landCol,landUV,terrainGL.petitMaterial,-10,true);
+  terrainGL.waterMesh=make(waterPos,waterCol,waterUV,terrainGL.petitWaterMaterial,1,false);
   const half=Math.max(1200,Math.max(gw,gh)*7);
   const sg=new THREE.BufferGeometry();
   sg.setAttribute("position",new THREE.Float32BufferAttribute([
@@ -1978,7 +2438,7 @@ function buildTerrainGL(){
 }
 function renderTerrainGL(){
   if(!terrainGL || !terrainGL.ready || !terrainCells.length) return false;
-  const key=String(state.terrainId||"")+"|"+terrainCells.length+"|"+soilKey+"|"+unitH+"|"+(state.maxHeight||0)+"|"+(plazaFoot?Math.round(plazaFoot.x0)+","+Math.round(plazaFoot.y0):"");
+  const key=String(state.terrainId||"")+"|"+terrainCells.length+"|"+soilKey+"|"+unitH+"|"+(state.maxHeight||0)+"|"+(plazaFoot?Math.round(plazaFoot.x0)+","+Math.round(plazaFoot.y0):"")+"|road"+roadVersion;
   if(terrainGL.key!==key){ terrainGL.key=key; buildTerrainGL(); }
   const sizeKey=VW+"|"+VH+"|"+DPR;
   if(terrainGL.sizeKey!==sizeKey){
@@ -2020,8 +2480,9 @@ function initTerrainGL(){
     sun.shadow.bias=-4e-4;
     sun.shadow.normalBias=.03;
     scene.add(hemi,sun,sun.target);
-    terrainGL={renderer,scene,camera,petitMaterial,petitWaterMaterial,seaMaterial,lineMaterial,hemi,sun,mesh:null,waterMesh:null,seaMesh:null,lines:null,key:"",sizeKey:"",ready:true};
-  applyThemeLighting();
+    terrainGL={renderer,scene,camera,petitMaterial,petitWaterMaterial,seaMaterial,lineMaterial,hemi,sun,mesh:null,waterMesh:null,seaMesh:null,lines:null,atlasTex:null,key:"",sizeKey:"",ready:true};
+    watchRenderer(terrainGL,true);
+    applyThemeLighting();
   }catch(e){
     c.style.display="none";
     terrainGL=null;
@@ -2150,7 +2611,7 @@ function addModelBox(faces, cx, cy, z0, w, d, h, color, originX, originY){
     for(const [x,y,z] of verts){
       const pr=projXZ(x,y,z);
       pts.push([+(pr[0]-originX).toFixed(2), +(pr[1]-originY).toFixed(2)]);
-      depth += cam.ortho ? Math.max(1,dist-(pr[2]*sp+z*cp)) : dist / Math.max(pr[3], 1e-6);
+      depth += cam.ortho ? Math.max(1,dist-pr[2]*cp) : dist / Math.max(pr[3], 1e-6);
     }
     faces.push({points:pts, fill, depth:depth/verts.length});
   };
@@ -2178,7 +2639,7 @@ function addRockChunk(faces, cx, cy, baseH, r, h, color, originX, originY, seed=
     for(const [x,y,z] of verts){
       const pr=projXZ(x,y,z);
       pts.push([+(pr[0]-originX).toFixed(2), +(pr[1]-originY).toFixed(2)]);
-      depth += cam.ortho ? Math.max(1,dist-(pr[2]*sp+z*cp)) : dist / Math.max(pr[3], 1e-6);
+      depth += cam.ortho ? Math.max(1,dist-pr[2]*cp) : dist / Math.max(pr[3], 1e-6);
     }
     faces.push({points:pts, fill, depth:depth/verts.length});
   };
@@ -2403,6 +2864,7 @@ function fallbackIconFor(kind, color){
   img.onerror=()=>{ img._ready=3; scheduleIconRedraw(); };
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
   fallbackIconCache.set(key,img);
+  trimMapCache(fallbackIconCache, FALLBACK_ICON_CACHE_LIMIT);
   return null;
 }
 
@@ -2415,7 +2877,7 @@ function modelShadowWidth(kind){
 function isModelOnly(e){
   // Dock and central-plaza pieces are scenery only: no hit box, no hover
   // tooltip, and no selection.
-  return !!e && ["80005","80046","80047"].includes(String(e.config_id??""));
+  return !!e && ["80005","80046","80047","80051"].includes(String(e.config_id??""));
 }
 function addHit(guid, x0, y0, x1, y1, order, shape){
   state.hits.push({guid, x0, y0, x1, y1, order, shape});
@@ -2440,6 +2902,7 @@ function iconAlphaHit(img,x,y,rx,ry,w,h){
       m={n:N,a};
     }catch(e){ m={n:0,a:null}; }
     iconAlphaCache.set(img,m);
+    trimMapCache(iconAlphaCache, ICON_ALPHA_CACHE_LIMIT);
   }
   if(!m.a) return true;
   const u=Math.floor((x-rx)/w*m.n), v=Math.floor((y-ry)/h*m.n);
@@ -2498,23 +2961,10 @@ const CREATURE_QUALITY={
   "44107":"gold"  // 豹纹守宫：游戏内金色品质
 };
 const QUALITY_BG={gold:"#c8a13c",purple:"#a57ba7",white:"#dbd5c4",rainbow:"#e8b8ff","":"#dbd5c4"};
-function relatedFish(e){
-  if(!e || !state.data || !/shadow/i.test(e.asset_path||"")) return null;
-  const g=e.grid_xy; if(!g) return null;
-  let best=null, bd=2.2;
-  for(const o of state.data.entities||[]){
-    if(!o.grid_xy || o===e || /shadow/i.test(o.asset_path||"")) continue;
-    const cfg=Number(o.config_id||0);
-    if(!(cfg>=41000 && cfg<43000)) continue;
-    const d=Math.hypot(o.grid_xy[0]-g[0], o.grid_xy[1]-g[1]);
-    if(d<bd){ bd=d; best=o; }
-  }
-  return best;
-}
 function bioQuality(e){
   if(!e) return "";
   const fishInfo=state.fishInfoByGuid && state.fishInfoByGuid.get(e.guid);
-  if(fishInfo && fishInfo.fish_config) return fishQuality(fishInfo);
+  if(fishInfo) return fishQuality(fishInfo);
   if(/shadow/i.test(e.asset_path||"")) return "";
   // Rainbow/color is a separate star category, not a quality. Quality always
   // falls through to the species/base quality (white/purple/gold).
@@ -2537,7 +2987,6 @@ function bioQuality(e){
   const lvl=Number(e.level||0);
   if(lvl>=5) return "gold";
   if(lvl>=4) return "purple";
-  if(/shadow/i.test(a)){ const f=relatedFish(e); if(f) return bioQuality(f); }
   return "white";
 }
 function bioGlowColor(q){
@@ -2556,9 +3005,9 @@ function bioUncollected(e){
   let cfg=String(e.config_id??"");
   if(k==="fish"){
     const fi=state.fishInfoByGuid && state.fishInfoByGuid.get(e.guid);
-    if(!fi || !fi.fish_config) return false;
+    if(!fi?.fish_config) return false;
     cfg=String(fi.fish_config);
-  } else if(k!=="insect" && k!=="beach"){
+  } else if(k!=="insect" && k!=="beach" && k!=="creature"){
     return false;
   }
   return !(Number(m[cfg]) > 0);
@@ -2572,13 +3021,13 @@ function bioStarUncollected(e){
   if(e.virtual) return false;
   if(bioIsRainbow(e)) return false;
   const k=kindOf(e);
-  if(k!=="fish" && k!=="insect" && k!=="beach") return false;
+  if(k!=="fish" && k!=="insect" && k!=="beach" && k!=="creature") return false;
   const m=state.starMap||{};
   if(!Object.keys(m).length) return false;
   let cfg=String(e.config_id??"");
   if(k==="fish"){
     const fi=state.fishInfoByGuid && state.fishInfoByGuid.get(e.guid);
-    if(!fi || !fi.fish_config) return false;
+    if(!fi?.fish_config) return false;
     cfg=String(fi.fish_config);
   }
   const maxStars=Number(m[cfg])||0;
@@ -2599,7 +3048,7 @@ function fishStar(fishInfo){
   if(!fishInfo) return 0;
   if(fishInfo.star!=null){
     const n=Math.round(Number(fishInfo.star)||0);
-    if(n>0) return Math.max(1, Math.min(4, n));
+    if(n>=1 && n<=3) return n;
   }
   return starFromScale(fishInfo.size_scale);
 }
@@ -2618,13 +3067,30 @@ function fishIsRainbow(fg){ return !!(fg && (fg.rainbow || Number(fg.color_id||0
 function bioIsRainbow(e){
   if(!e) return false;
   const fishInfo=state.fishInfoByGuid && state.fishInfoByGuid.get(e.guid);
-  if(fishInfo && fishInfo.fish_config) return fishIsRainbow(fishInfo);
+  if(fishInfo) return fishIsRainbow(fishInfo);
   if(Number(e.color_id ?? e.colorId ?? 0) > 0) return true;
   if(e.quality==="rainbow" || e.quality==="彩" || e.is_iridescent) return true;
-  if(/shadow/i.test(e.asset_path||"")){ const f=relatedFish(e); return f?bioIsRainbow(f):false; }
   return false;
 }
 function bioVisualQuality(e){ return bioIsRainbow(e) ? "rainbow" : bioQuality(e); }
+// Small-account mode: hide selected outline layers without changing the
+// codex/filter state or the star pips.
+function bioOutlineState(e){
+  const base=bioVisualQuality(e);
+  const rainbow=base==="rainbow";
+  const showUnc=!!bioUncollected(e) && !state.altHideUncollected;
+  let quality="";
+  if(rainbow && !state.altHideRainbow) quality="rainbow";
+  else if(!state.altHideQuality) quality=rainbow ? bioQuality(e) : base;
+  return {quality, uncollected:showUnc, outline:showUnc || !!quality};
+}
+function fishOutlineMode(finfo, unc){
+  const rainbow=fishIsRainbow(finfo);
+  if(rainbow && !state.altHideRainbow) return "rainbow";
+  if(unc && !state.altHideUncollected) return "uncollected";
+  if(state.altHideQuality) return "";
+  return fishQuality(finfo);
+}
 function bioStarLabel(e){
   if(bioIsRainbow(e)) return "炫彩";
   const n=starCount(e);
@@ -2656,7 +3122,9 @@ function bioPass(e){
   if(st===0){ if(state.bioStars.size<BIO_STAR_DEFS.length) return false; }
   else if(!state.bioStars.has(String(st))) return false;
   // Quality is the base quality for normal creatures.
-  return state.bioQualities.has(bioQuality(e));
+  const q=bioQuality(e);
+  if(type==="fish" && !q) return state.bioQualities.size===BIO_QUALITY_DEFS.length;
+  return state.bioQualities.has(q);
 }
 function drawStarPip(g,cx,cy,r){
   // Five-point gold star with a soft gradient, dark outline and specular dot.
@@ -2703,12 +3171,21 @@ function clearRenderCaches(){
   bioSpriteCache.clear();
   iconAlphaCache.clear();
   fallbackIconCache.clear();
+  fishOutlineCache.clear();
 }
-function bioSpriteFor(img, href, quality, uncollected=false){
-  const key=href+"|"+quality+"|"+(uncollected?1:0);
+function bioSpriteFor(img, href, quality, uncollected=false, outline=true){
+  const key=href+"|"+quality+"|"+(uncollected?1:0)+"|"+(outline?1:0);
   const hit=bioSpriteCache.get(key); if(hit) return hit;
   const w=img.naturalWidth||img.width||1, h=img.naturalHeight||img.height||1;
   const base=Math.max(w,h);
+  if(!outline){
+    const c0=document.createElement("canvas");
+    c0.width=w+BIO_SPRITE_PAD*2; c0.height=h+BIO_SPRITE_PAD*2;
+    c0.getContext("2d").drawImage(img,BIO_SPRITE_PAD,BIO_SPRITE_PAD,w,h);
+    bioSpriteCache.set(key,c0);
+    trimMapCache(bioSpriteCache, BIO_SPRITE_CACHE_LIMIT);
+    return c0;
+  }
   const edge=uncollected?"#ff4a2c":(quality?bioGlowColor(quality):"#fff0b8");
   // Scale the rim/glow with the icon's native size so it stays visible when
   // the map shrinks a 200px icon down to 20-40px. Gold needs a bright pale
@@ -2749,6 +3226,7 @@ function bioSpriteFor(img, href, quality, uncollected=false){
     }
     rg.drawImage(img,rix,riy,w,h);
     bioSpriteCache.set(key,rc);
+    trimMapCache(bioSpriteCache, BIO_SPRITE_CACHE_LIMIT);
     return rc;
   }
   // Alpha-only silhouettes, tinted for the outline/glow.
@@ -2774,6 +3252,7 @@ function bioSpriteFor(img, href, quality, uncollected=false){
   for(const [dx,dy] of offsets(rim)) g.drawImage(s,ix+dx,iy+dy);
   g.drawImage(img,ix,iy,w,h);
   bioSpriteCache.set(key,c);
+  trimMapCache(bioSpriteCache, BIO_SPRITE_CACHE_LIMIT);
   return c;
 }
 function bioIconScaleValue(){
@@ -2797,7 +3276,8 @@ function drawIconItem(it, order){
   const img=realImg || fallbackIconFor(iconKindFor(e,kind),color);
   let iconH=size;
   // Fish (shadows/actual) are intentionally not processed yet.
-  const quality=(bio && kind!=="fish")?bioVisualQuality(e):"";
+  const outline=bio && kind!=="fish" ? bioOutlineState(e) : null;
+  const quality=outline?outline.quality:"";
   const href=bio?iconHrefFor(e):"";
   let hitShape=null;
   if(img){
@@ -2810,7 +3290,7 @@ function drawIconItem(it, order){
       // Transparent icon + quality glow/outline; no solid background.
       // Only cache a really-loaded bitmap; caching the pre-load fallback would
       // permanently bake a blank silhouette.
-      const sp=bioSpriteFor(realImg,href,quality,bioUncollected(e));
+      const sp=bioSpriteFor(realImg,href,quality,outline?outline.uncollected:false,outline?outline.outline:true);
       const p=BIO_SPRITE_PAD*k;
       ectx.drawImage(sp,x-dw/2-p,y-dh/2-p,dw+p*2,dh+p*2);
     } else {
@@ -2903,104 +3383,109 @@ function fishOutlineFor(img,color){
   g.globalCompositeOperation="source-in";
   g.fillStyle=color; g.fillRect(0,0,w,h);
   fishOutlineCache.set(key,c);
+  trimMapCache(fishOutlineCache, FISH_OUTLINE_CACHE_LIMIT);
   return c;
-}
-function fishGroupInfoFor(cls,gx,gy,guid){
-  const want=cls==="small"?1:(cls==="medium"?2:3);
-  // Prefer the exact entity-to-group mapping. The old class+grid-only match
-  // could return another species when two fish groups shared a cell.
-  if(guid!=null){
-    for(const fg of (state.fishGroups||[])){
-      if((fg.shadow_guids||[]).some(g=>String(g)===String(guid))) return fg;
-    }
-  }
-  for(const fg of (state.fishGroups||[])){
-    if(Number(fg.shadow_config)!==want) continue;
-    const g=fg.shadow_grid||[];
-    if(g.length>=2 && Math.abs(Number(g[0])-gx)<0.15 && Math.abs(Number(g[1])-gy)<0.15) return fg;
-  }
-  return null;
 }
 function fishDisplayName(fg){
   const cfg=String(fg&&fg.fish_config||"");
-  return (state.namesByConfig&&state.namesByConfig[cfg]) || (state.officialNamesByConfig&&state.officialNamesByConfig[cfg]) || (cfg?("鱼种 "+cfg):"未知鱼");
-}
-function fishDisplayIcon(fg){
-  if(!fg || !fg.fish_config) return "";
-  return iconHrefFor({config_id:fg.fish_config, asset_path:""});
+  return (state.namesByConfig&&state.namesByConfig[cfg]) || (state.officialNamesByConfig&&state.officialNamesByConfig[cfg]) || (cfg?("鱼种 "+cfg):"未识别鱼影");
 }
 function fishQuality(fg){
-  if(!fg || !fg.fish_config) return "white";
-  // Rainbow is a star category; quality is the species' base quality.
-  const cfg=String(fg.fish_config);
-  let q=(state.qualityByConfig && state.qualityByConfig[cfg]) || "";
-  if(!q && state.qualityByName) q=state.qualityByName[fishDisplayName(fg)] || "";
-  if(!q && fg.is_fish_king) q="gold";
-  return q || "white";
+  if(!fg?.fish_config) return "";
+  const valid=entry=>{
+    const q=entry?.quality??entry;
+    return q==="white" || q==="purple" || q==="gold" ? q : "";
+  };
+  return valid(state.qualityByConfig[fg.fish_config]) || valid(fg.quality)
+    || valid(state.qualityByName[fishDisplayName(fg)]) || (fg.is_fish_king?"gold":"");
 }
-function drawFishGroup(it,order){
-  const finfo=it.fishInfo;
-  if(finfo && finfo.fish_config){
-    const fe={config_id:finfo.fish_config, asset_path:""};
-    const img=iconImageFor(fe);
-    if(img){
-      // Preserve the native fish icon aspect ratio (64x34 etc.) and make the
-      // marker large enough to read on the isometric map.
-      const fishScale=fishIconScaleValue();
-      // Fish icons scale with the camera like the other creature markers. The
-      // 1.25 factor keeps the old default-size look while removing the fixed
-      // 26+zoom screen-size anchor that made fish look frozen while zooming.
-      const h=clamp(SIZES.fish*1.25*cam.zoom*0.85*(it.persp||1),11,44)*fishScale;
-      const ar=(img.naturalWidth||1)/(img.naturalHeight||1);
-      const w=Math.min(76*fishScale, h*ar);
-      const q=fishIsRainbow(finfo) ? "rainbow" : fishQuality(finfo);
-      const unc=bioUncollected(it.e);
-      ectx.beginPath(); ectx.ellipse(it.x,it.y+h*.36,w*.42,h*.13,0,0,Math.PI*2);
-      ectx.fillStyle="rgba(6,28,40,.20)"; ectx.fill();
-      // Fish-silhouette quality outline (not a rectangular box).
-      const qc=bioGlowColor(q);
-      const d=Math.max(2.0,h*(q==="white"?0.035:0.065));
-      const offs=[[-d,0],[d,0],[0,-d],[0,d],[-d,-d],[d,-d],[-d,d],[d,d]];
-      if(q==="rainbow"){
-        const cols=["#ff3d8d","#ff9a3d","#ffe45c","#4fe3ff","#7f63ff","#55f29b"];
-        [1.0,1.9].forEach((mul,ring)=>{
-          offs.forEach(([ox,oy],i)=>{
-            const sil=fishOutlineFor(img,cols[(i+ring*2)%cols.length]);
-            ectx.drawImage(sil,it.x-w/2+ox*mul,it.y-h/2+oy*mul,w,h);
-          });
-        });
-      } else if(unc){
-        // Uncollected warning overrides quality, but not rainbow.
-        const sil=fishOutlineFor(img,"#ff4a2c");
-        for(const [ox,oy] of offs) ectx.drawImage(sil,it.x-w/2+ox,it.y-h/2+oy,w,h);
-        for(const [ox,oy] of offs) ectx.drawImage(sil,it.x-w/2+ox*1.85,it.y-h/2+oy*1.85,w,h);
-      } else {
-        const sil=fishOutlineFor(img,qc);
-        for(const [ox,oy] of offs) ectx.drawImage(sil,it.x-w/2+ox,it.y-h/2+oy,w,h);
-      }
-      ectx.drawImage(img,it.x-w/2,it.y-h/2,w,h);
-      const star=Number(finfo.star)||0;
-      if(star>0){
-        const sr=clamp(h*0.135,5.4,7.8);
-        drawStarArc(ectx,it.x,it.y,sr,star,h/2+sr*1.35);
-      }
-      addHit(it.e.guid,it.x-w/2-2,it.y-h/2-2,it.x+w/2+2,it.y+h/2+2,order,null);
-      it.top=[it.x,it.y,it.d,it.persp]; it.size=Math.max(w,h);
-      return;
+// Measure the current sprite (including stars) or its named fallback once.
+// All offsets below are canvas pixels. Grid coordinates remain untouched.
+function measureFish(it){
+  const fg=it.fishInfo, scale=fishIconScaleValue(), z=cam.zoom*.85*it.persp;
+  const img=fg.fish_config && iconImageFor({config_id:fg.fish_config,asset_path:""});
+  if(img){
+    const h=clamp(SIZES.fish*1.25*z,11,44)*scale;
+    const w=Math.min(76*scale,h*img.naturalWidth/img.naturalHeight);
+    const star=fishStar(fg), sr=clamp(h*.135,5.4,7.8);
+    const starWidth=star>1 ? sr+Math.sin((star-1)*.27)*(h/2+sr*1.35) : sr;
+    Object.assign(it,{img,w,h,star,sr,half:Math.max(w/2,starWidth)+5,up:h/2+(star?sr*2.5:5),down:h/2+5});
+  }else{
+    const cls=it.fishClass, s=clamp(1.6*z,6,22)*scale*(cls==="big"?1.73:cls==="medium"?1.33:1);
+    const caption=fg.fish_config ? fishDisplayName(fg) : "鱼影 ?";
+    const labelWidth=Math.min(115,Array.from(caption).length*12+14);
+    const sy=s*(cls==="small"?1.15:.75);
+    Object.assign(it,{s,caption,labelWidth,half:Math.max(s*(cls==="small"?2.12:1.2),labelWidth/2)+3,up:sy+3,down:sy+22});
+  }
+}
+const fishLabelSlots=(()=>{
+  // Precompute off-axis slots once, not on every camera movement.
+  const offsets=[];
+  for(let r=1;r<=10;r++){
+    offsets.push([-r,0],[r,0],[0,-r],[0,r]);
+    for(let k=1;k<r;k++) for(const dx of [-1,1]) for(const dy of [-1,1]){
+      offsets.push([dx*r,dy*k],[dx*k,dy*r]);
+    }
+    offsets.push([-r,-r],[r,-r],[-r,r],[r,r]);
+  }
+  return offsets;
+})();
+function layoutFish(markers){
+  // Fish icons stay at their true projected positions. Only icons whose
+  // displayed footprints are stacked exactly on one another are separated;
+  // ordinary partial overlap is intentionally allowed.
+  const groups=[];
+  for(const a of markers){
+    let g=groups.find(g=>Math.abs(g[0].x-a.x)<0.5 && Math.abs(g[0].y-a.y)<0.5);
+    if(g) g.push(a); else groups.push([a]);
+  }
+  const offsets=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[-2,0],[0,2],[0,-2]];
+  for(const g of groups){
+    if(g.length<2) continue;
+    g.sort((a,b)=>String(a.e?.guid??"").localeCompare(String(b.e?.guid??"")));
+    const hx=Math.max(...g.map(a=>a.half));
+    const hy=Math.max(...g.map(a=>(a.up+a.down)/2));
+    for(let i=1;i<g.length;i++){
+      const [ox,oy]=offsets[Math.min(i,offsets.length-1)];
+      g[i].x += ox*hx;
+      g[i].y += oy*hy;
     }
   }
-  const cls=it.fishClass||"medium";
-  // Normal fish shadows stay untouched. A virtual test fish can explicitly
-  // carry quality:"gold" to preview the gold glow without changing shadows.
-  const quality=it.e.quality || "";
-  // Fish were too small to read (especially the school); keep them clearly
-  // visible at every zoom, while medium/large still step by 1/3 each.
-  const base=clamp(1.6*cam.zoom*0.85*(it.persp||1),6.0,22.0);
-  // Large is still visibly bigger than medium, but no longer dominates the
-  // map; keep the school readable rather than cartoonishly large.
-  const s=(cls==="big"?base*1.33*1.30:(cls==="medium"?base*1.33:base))*fishIconScaleValue();
+}
+function drawFishGroup(it,order){
+  const {fishInfo:finfo,img,w,h,star,sr,s,x,y}=it;
+  addHit(it.e.guid,x-it.half,y-it.up,x+it.half,y+it.down,order,null);
+  if(img){
+    const outline=fishOutlineMode(finfo,bioUncollected(it.e));
+    ectx.beginPath(); ectx.ellipse(x,y+h*.36,w*.42,h*.13,0,0,Math.PI*2);
+    ectx.fillStyle="rgba(6,28,40,.20)"; ectx.fill();
+    // Fish-silhouette quality outline (not a rectangular box).
+    const qc=outline ? bioGlowColor(outline) : "";
+    const d=Math.max(2.0,h*(outline==="white"?0.035:0.065));
+    const offs=[[-d,0],[d,0],[0,-d],[0,d],[-d,-d],[d,-d],[-d,d],[d,d]];
+    if(outline==="rainbow"){
+      const cols=["#ff3d8d","#ff9a3d","#ffe45c","#4fe3ff","#7f63ff","#55f29b"];
+      [1.0,1.9].forEach((mul,ring)=>{
+        offs.forEach(([ox,oy],i)=>{
+          const sil=fishOutlineFor(img,cols[(i+ring*2)%cols.length]);
+          ectx.drawImage(sil,x-w/2+ox*mul,y-h/2+oy*mul,w,h);
+        });
+      });
+    } else if(outline==="uncollected"){
+      // Uncollected warning overrides quality, but not rainbow.
+      const sil=fishOutlineFor(img,"#ff4a2c");
+      for(const [ox,oy] of offs) ectx.drawImage(sil,x-w/2+ox,y-h/2+oy,w,h);
+      for(const [ox,oy] of offs) ectx.drawImage(sil,x-w/2+ox*1.85,y-h/2+oy*1.85,w,h);
+    } else if(outline){
+      const sil=fishOutlineFor(img,qc);
+      for(const [ox,oy] of offs) ectx.drawImage(sil,x-w/2+ox,y-h/2+oy,w,h);
+    }
+    ectx.drawImage(img,x-w/2,y-h/2,w,h);
+    if(star) drawStarArc(ectx,x,y,sr,star,h/2+sr*1.35);
+    return;
+  }
+  const cls=it.fishClass, quality=state.altHideQuality ? "" : (it.e.quality||"");
   const bulk=cls==="big"?1.15:(cls==="small"?0.94:1.0);
-  let x0,x1,y0,y1;
   if(cls==="small"){
     const n=Math.max(5,Math.min(6,it.fishCount||5));
     const spots5=[[-1.18,-.22],[-.30,-.54],[.62,-.28],[-.56,.42],[.42,.48]];
@@ -3013,15 +3498,20 @@ function drawFishGroup(it,order){
       const dx=spots[i][0], dy=spots[i][1];
       drawFishShape(it.x+dx*s,it.y+dy*s,s*.88,rots[i],bulk,quality);
     }
-    x0=it.x-1.85*s; x1=it.x+1.85*s; y0=it.y-1.15*s; y1=it.y+1.05*s;
   } else {
     ectx.beginPath(); ectx.ellipse(it.x,it.y+.34*s,1.15*s,.28*s,0,0,Math.PI*2);
     ectx.fillStyle="rgba(6,28,40,.16)"; ectx.fill();
     drawFishShape(it.x,it.y,s,0,bulk,quality);
-    x0=it.x-1.10*s; x1=it.x+1.18*s; y0=it.y-.72*s; y1=it.y+.62*s;
   }
-  addHit(it.e.guid,x0,y0,x1,y1,order,null);
-  it.top=[it.x,it.y,it.d,it.persp]; it.size=s;
+  const top=y+it.down-20, warn=bioUncollected(it.e);
+  ectx.save();
+  ectx.beginPath(); ectx.roundRect(x-it.labelWidth/2,top,it.labelWidth,18,9);
+  ectx.fillStyle="#fff9ed"; ectx.fill();
+  ectx.strokeStyle=warn?"#ef572f":"#306577"; ectx.lineWidth=1.4; ectx.stroke();
+  ectx.fillStyle=warn?"#af330e":"#204956"; ectx.font='bold 12px "Microsoft YaHei UI",sans-serif';
+  ectx.textAlign="center"; ectx.textBaseline="middle";
+  ectx.fillText(it.caption,x,top+9,it.labelWidth-10);
+  ectx.restore();
 }
 function drawSiteSpriteItem(it, order){
   const {e,x,y,baseH}=it;
@@ -3122,8 +3612,9 @@ function renderMap(){
   const svg=mapSvg, d=state.data||{}, p=d.player||{};
   if(state.plazaData!==d){
     state.plazaData=d;
-    const pe=(d.entities||[]).find(e=>isPlazaEntity(e)&&e.grid_xy&&e.grid_xy[0]!=null);
-    plazaFoot=pe?{x0:pe.grid_xy[0]-10.15,x1:pe.grid_xy[0]+10.15,y0:pe.grid_xy[1]-13.7,y1:pe.grid_xy[1]+13.7}:null;
+    const pes=(d.entities||[]).filter(e=>isPlazaEntity(e)&&e.grid_xy&&e.grid_xy[0]!=null);
+    plazaFeet=pes.map(e=>({x0:e.grid_xy[0]-10.15,x1:e.grid_xy[0]+10.15,y0:e.grid_xy[1]-13.7,y1:e.grid_xy[1]+13.7}));
+    plazaFoot=plazaFeet[0]||null;
   }
   svg.replaceChildren();
   // Layer order: terrain -> 2D fallback models -> WebGL 3D models -> icons.
@@ -3184,7 +3675,7 @@ function renderMap(){
 
   const items=[];
   const model3dInstances=[];
-  const fishGroups=new Map();
+  const fishMarkers=[];
   for(const e of (d.entities||[])){
     if(p.guid && e.guid===p.guid) continue;
     if(!e.grid_xy || e.grid_xy[0]==null) continue;
@@ -3192,7 +3683,8 @@ function renderMap(){
     const kind=kindOf(e);
     if(IGNORED_KINDS.has(kind)) continue;
     if(BIO_KINDS.has(kind)){
-      if(!bioPass(e)) continue;
+      if(kind==="fish" && !fishRepresentative(e)) continue;
+      if(!bioPass(e) && !(kind==="fish" && e.guid===state.noticeFish && e.guid===state.selected)) continue;
     }
     if(kind==="reef") continue;                 // one rock model per group
     if(kind==="reefhole") continue;              // represented on the reef rock
@@ -3205,10 +3697,11 @@ function renderMap(){
     const nudge=RENDER_OFFSETS[String(e.config_id??"")];
     if(nudge){ gx+=nudge[0]; gy+=nudge[1]; }
     let baseH=heightAtLevel(Math.round(gx), Math.round(gy))*unitH;
-    // The 20x27 plaza model is a large flat slab; lift it slightly so its top
-    // can never be level with the terrain/road under it (the 80046 anchor is
-    // otherwise exactly on the terrain top).
-    if(isPlazaEntity(e)) baseH=plazaTopHeight(gx,gy)+0.25;
+    // Seat the plaza's underside directly on the terrain top. The plaza model
+    // owns its surface and the terrain top/depth under its footprint is
+    // already omitted, so no lift is needed (the previous +0.25 made the slab
+    // visibly float above the ground).
+    if(isPlazaEntity(e)) baseH=plazaTopHeight(gx,gy);
     // The station dock is a static/orphaned instance in this snapshot and does
     // not hit the config-80005 branch. Anchor its deck to the water plane
     // directly so the model never hovers above the sea.
@@ -3218,27 +3711,14 @@ function renderMap(){
     if(!["building","player","otherplayer","fish","insect","beach","creature"].includes(kind) &&
        gx>=360 && gx<=379 && gy>=132 && gy<=152) baseH+=0.10;
     if(kind==="fish"){
-      const a=(e.asset_path||"").toLowerCase();
-      const cls=(a.includes("bigshadow")||a.includes("_big"))?"big":(a.includes("mediumshadow")?"medium":(a.includes("smallshadow")?"small":"medium"));
-      // Small schools are represented by 5-6 fish entities at the same grid;
-      // merge them into one marker so we draw one clean school, not five
-      // stacked identical icons. Keep different fish groups at the same grid
-      // separate: two species can share a cell, and matching by class/grid
-      // alone made the map use the other species' icon (e.g. 巨骨舌鱼 -> 草鱼).
-      const fi=state.fishInfoByGuid && state.fishInfoByGuid.get(e.guid);
-      // A direct fish entity (with its own config id) is not part of the
-      // shadow group map. Never merge it with a shadow school at the same
-      // cell, otherwise the marker may use the other species' icon.
-      const directInfo=!fi && e.config_id ? {
-        fish_config:e.config_id, star:starCount(e), rainbow:bioIsRainbow(e),
-        color_id:e.color_id, is_fish_king:e.is_fish_king, virtual:e.virtual
-      } : null;
-      const fid=fi ? (String(fi.fish_config||"")+"|"+String((fi.shadow_guids||[])[0]||""))
-        : (directInfo ? "direct|"+String(e.guid) : "");
-      const key=cls+"|"+gx.toFixed(2)+"|"+gy.toFixed(2)+"|"+fid;
-      let fg=fishGroups.get(key);
-      if(!fg){ fg={e,gx,gy,baseH,cls,count:0,info:fi||directInfo||fishGroupInfoFor(cls,gx,gy,e.guid)}; fishGroups.set(key,fg); }
-      fg.count++;
+      const pr=projXZ(gx,gy,baseH+.20);
+      if(pr[0]<-80 || pr[0]>VW+80 || pr[1]<-80 || pr[1]>VH+80) continue;
+      const fishInfo=state.fishInfoByGuid.get(e.guid);
+      const marker={e,kind,x:pr[0],y:pr[1],d:pr[2],persp:pr[3],fishInfo,
+        fishClass:fishShadowClassOf(e),fishCount:fishInfo.shadow_guids.length};
+      measureFish(marker);
+      fishMarkers.push(marker);
+      items.push(marker);
       continue;
     }
     const snowman=isSnowmanEntity(e);
@@ -3249,7 +3729,15 @@ function renderMap(){
     const modelHeight=(models3D && models3D.data && models3D.data[modelKey] && models3D.data[modelKey].h) || (siteSpriteManifest[modelKey] && siteSpriteManifest[modelKey].height) || 1;
     const h=baseH + (isModel?0:0.2);
     const pr=projXZ(gx, gy, h);
-    if(pr[0]<-80||pr[0]>VW+80||pr[1]<-80||pr[1]>VH+80) continue;
+    // A 3D model is larger than its anchor cell. Culling it when the anchor is
+    // slightly off-screen made entire plazas/buildings vanish when the center
+    // of the model left the view (and made edge models disappear in plan mode).
+    // Submit all 3D instances to the GPU; only the 2D icon/label item is culled.
+    if(is3d) model3dInstances.push({key:modelKey,gx,gy,baseH,yaw:modelYaw(e),tint:modelTint(e)});
+    // 2D site-model sprites (fallback when the 3D asset is not loaded) are
+    // larger than their anchor too. Keep them even when the anchor is off-screen;
+    // the canvas clips the sprite. Only small icon entities are view-culled.
+    if(pr[0]<-240||pr[0]>VW+240||pr[1]<-240||pr[1]>VH+240) continue;
     // Creature markers are overlay information, not world geometry. Never
     // hide fish/insect/beach/shell/creature icons behind a terrain column;
     // this CPU line-of-sight test changed with view angle and made creatures
@@ -3257,14 +3745,8 @@ function renderMap(){
     if(!is3d && kind!=="player" && kind!=="otherplayer" && kind!=="npc" &&
        !BIO_KINDS.has(kind) && terrainOccluded(gx,gy,baseH)) continue;
     items.push({e,kind,gx,gy,x:pr[0],y:pr[1],d:pr[2],persp:pr[3],baseH,isModel,sprite,is3d,modelKey,modelHeight});
-    if(is3d) model3dInstances.push({key:modelKey,gx,gy,baseH,yaw:modelYaw(e),tint:modelTint(e)});
   }
-  for(const fg of fishGroups.values()){
-    const pr=projXZ(fg.gx,fg.gy,fg.baseH+0.20);
-    if(pr[0]<-80||pr[0]>VW+80||pr[1]<-80||pr[1]>VH+80) continue;
-    // Fish markers stay visible at every camera pitch/yaw, like other bio icons.
-    items.push({e:fg.e,kind:"fish",x:pr[0],y:pr[1],d:pr[2],persp:pr[3],baseH:fg.baseH,isModel:false,sprite:null,is3d:false,modelKey:null,modelHeight:1,fishGroup:true,fishClass:fg.cls,fishCount:fg.count,fishInfo:fg.info});
-  }
+  layoutFish(fishMarkers);
   // Draw all 2D models (trees, flowers, buildings, furniture) first, then
   // creature bubbles/icons, so plant/object models can never cover them.
   items.sort((a,b)=>{
@@ -3273,7 +3755,7 @@ function renderMap(){
   });
   for(const it of items){
     const {e,kind,x,y}=it;
-    if(it.fishGroup){
+    if(it.fishInfo){
       ectx=entityCtx;
       drawFishGroup(it,order++);
       continue;
@@ -3336,7 +3818,7 @@ function renderMap(){
 
   for(const t of labels) svg.append(t);
   updateCompass();
-  if(!isPlanMode()) renderTerrainGL();
+  renderTerrainGL();
   renderModels3D(model3dInstances);
 
   // Keep the tooltip honest after scene updates: verify the browser's actual
@@ -3447,25 +3929,12 @@ const BIO_STAR_DEFS=[["1","1星"],["2","2星"],["3","3星"],["rainbow","炫彩"]
 const BIO_QUALITY_DEFS=[["white","白"],["purple","紫"],["gold","金"]];
 function bioItemsForCount(){
   // One logical fish group (including a 5-entity small school) counts once.
-  const out=[]; const firstGuid=new Set(); const fishSeen=new Set();
-  for(const fg of (state.fishGroups||[])){
-    const g=(fg.shadow_guids||[])[0];
-    if(g) firstGuid.add(String(g));
-  }
+  const out=[];
   for(const e of (state.data&&state.data.entities)||[]){
     if(isHiddenEntity(e)) continue;
     if(state.contained && state.contained.has(e.guid)) continue;
     const k=kindOf(e); if(!BIO_KINDS.has(k)) continue;
-    if(k==="fish"){
-      const fi=state.fishInfoByGuid && state.fishInfoByGuid.get(e.guid);
-      const first=fi && fi.shadow_guids && fi.shadow_guids[0];
-      if(first && String(first)!==String(e.guid)) continue;
-      if(!first){
-        const fk=fishShadowGroupKey(e);
-        if(fk && fishSeen.has(fk)) continue;
-        if(fk) fishSeen.add(fk);
-      }
-    }
+    if(k==="fish" && !fishRepresentative(e)) continue;
     out.push(e);
   }
   return out;
@@ -3492,11 +3961,13 @@ function renderBioControls(){
   const typeHost=$("bioTypes"), starHost=$("bioStars"), qHost=$("bioQualities"), uncHost=$("bioUncollected"), hintEl=$("bioHint");
   if(!typeHost||!starHost||!qHost||!uncHost) return;
   const counts=bioCounts(), locked=!!state.bioUncollectedOnly || !!state.bioStarUncollectedOnly;
+  const altHost=$("bioAltMode");
   const addChip=(host,label,active,disabled,onclick,count)=>{
     const b=document.createElement("button"); b.type="button"; b.className="bio-chip "+(active?"active":"off");
+    b.setAttribute("aria-pressed",String(!!active));
     b.disabled=!!disabled; b.textContent=label;
     if(count!=null){ const n=document.createElement("span"); n.className="bio-n"; n.textContent=String(count); b.append(n); }
-    b.addEventListener("click",onclick);
+    b.addEventListener("click",()=>{ state.noticeFish=null; onclick(); renderNotices(); });
     host.append(b);
   };
   typeHost.replaceChildren();
@@ -3534,6 +4005,21 @@ function renderBioControls(){
     if(state.bioStarUncollectedOnly) state.bioUncollectedOnly=false;
     renderBioControls(); renderMap();
   },counts.starUncollected||0);
+  if(altHost){
+    altHost.replaceChildren();
+    const altDefs=[
+      ["altHideQuality","不显示品质描边"],
+      ["altHideRainbow","不显示炫彩描边"],
+      ["altHideUncollected","不显示未解锁描边"]
+    ];
+    for(const [key,label] of altDefs){
+      addChip(altHost,label,!!state[key],false,()=>{
+        state[key]=!state[key];
+        saveAltMode();
+        renderBioControls(); if(state.data) renderMap();
+      });
+    }
+  }
   let hint="";
   if(state.bioUncollectedOnly){
     hint="只看未解锁：只显示图鉴未解锁的生物；类型/星级/品质筛选暂时忽略，其他图例类别不受影响。";
@@ -3544,12 +4030,17 @@ function renderBioControls(){
     if(!state.bioStars.size) hint+=(hint?" ":"")+"未选择星级。";
     if(!state.bioQualities.size) hint+=(hint?" ":"")+"未选择品质。";
   }
+  const altOn=[state.altHideQuality&&"品质",state.altHideRainbow&&"炫彩",state.altHideUncollected&&"未解锁"].filter(Boolean);
+  if(altOn.length) hint="描边：已隐藏"+altOn.join("、")+"描边。"+(hint?(" "+hint):"");
   if(hintEl) hintEl.textContent=hint;
 }
 function resetBioFilters(){
+  state.noticeFish=null;
   state.bioTypes=new Set(["insect","fish","coast"]);
   state.bioStars=new Set(["1","2","3","rainbow"]); state.bioQualities=new Set(["white","purple","gold"]); state.bioUncollectedOnly=false; state.bioStarUncollectedOnly=false;
-  renderBioControls(); if(state.data) renderMap();
+  state.altHideQuality=false; state.altHideRainbow=false; state.altHideUncollected=false;
+  saveAltMode();
+  renderBioControls(); if(state.data){ renderMap(); renderNotices(); }
 }
 $("bioReset").addEventListener("click", resetBioFilters);
 (function initPlayerPrivacy(){
@@ -3716,7 +4207,7 @@ function renderDetail(){
 }
 const HARVEST_KINDS=new Set(["tree","mineral","crop","flower","mushroom","grass","bush"]);
 const NO_DETAIL_KINDS=new Set(["fish","reef","reefhole","flower","grass","bush","furniture","gameplay","building"]);
-function qualityLabel(q){ return q==="gold"?"金色品质":q==="purple"?"紫色品质":"白色品质"; }
+function qualityLabel(q){ return q==="gold"?"金色品质":q==="purple"?"紫色品质":q==="white"?"白色品质":"品质未知"; }
 function starText(n){ const k=Number(n)||0; if(k<=0) return "未知"; return "★".repeat(Math.max(1,Math.min(4,Math.round(k)))); }
 function showTip(guid, x, y, el){
   const tip=el||$("tip"), d=state.data||{}, p=d.player||{};
@@ -3807,6 +4298,10 @@ function showTip(guid, x, y, el){
   let left=x+16, top=y+16;
   if(left+w>window.innerWidth-8) left=x-w-16;
   if(top+h>window.innerHeight-8) top=y-h-16;
+  if(fishInfo && el){
+    left=x-w/2;
+    top=y-h>=68 ? y-h : (state.hits.find(hit=>hit.guid===guid)?.y1??y)+8;
+  }
   tip.style.left=Math.max(8, Math.min(window.innerWidth-w-8, left))+"px";
   tip.style.top=Math.max(8, Math.min(window.innerHeight-h-8, top))+"px";
 }
@@ -3852,28 +4347,29 @@ function currentMapKey(d){
   return k;
 }
 function noticeEntries(d){
-  const out=[], seen=new Set();
+  const seen=new Map();
   for(const e of (d&&d.entities)||[]){
     if(!e || !e.grid_xy) continue;
     if(state.contained && state.contained.has(e.guid)) continue;
     const k=kindOf(e);
     if(k!=="insect" && k!=="beach" && k!=="fish") continue;
     const fi=k==="fish" ? (state.fishInfoByGuid && state.fishInfoByGuid.get(e.guid)) : null;
-    if(k==="fish" && !fi) continue;
+    if(k==="fish" && (!fi?.fish_config || !fishRepresentative(e))) continue;
     const unc=bioUncollected(e), rb=bioIsRainbow(e), star=bioStarUncollected(e);
     if(!unc && !rb && !star) continue;
     const cfg=String(k==="fish" ? fi.fish_config : (e.config_id??""));
     const key=cfg+"|"+(k==="fish" ? (rb?"rainbow":"normal") : "land");
-    if(seen.has(key)) continue;
-    seen.add(key);
-    out.push({e,unc,rb,star,fi});
+    const prior=seen.get(key);
+    if(!prior || (fi && !bioPass(prior.e) && bioPass(e))) seen.set(key,{e,unc,rb,star,fi});
   }
-  return out;
+  return [...seen.values()];
 }
 function focusNoticeEntity(guid){
   const e=state.byGuid && state.byGuid.get(guid);
   if(!e || !e.grid_xy) return;
   state.selected=guid;
+  // Reveal only this target until deselection or the next filter change.
+  state.noticeFish=kindOf(e)==="fish" ? guid : null;
   state.extent="main";
   const sel=$("extentSelect"); if(sel) sel.value="main";
   const ot=$("orthoToggle"); if(ot){ ot.disabled=false; ot.checked=false; }
@@ -3895,14 +4391,16 @@ function renderNotices(){
   if(!d){ panel.hidden=true; return; }
   const entries=noticeEntries(d);
   panel.hidden=entries.length===0;
+  list.replaceChildren();
   if(!entries.length) return;
   list.hidden=state.noticesCollapsed;
   toggle.textContent=state.noticesCollapsed ? `展开全部 (${entries.length})` : "全部折叠";
-  list.replaceChildren();
   for(const {e,unc,rb,star,fi} of entries){
     const card=document.createElement("div"); card.className="notice";
     card.tabIndex=0; card.setAttribute("role","button"); card.title="点击聚焦该生物";
-    card.addEventListener("click", ()=>focusNoticeEntity(e.guid));
+    // Re-rendering removes the clicked node before the document handler
+    // checks closest("#noticePanel"), which would immediately unpin it.
+    card.addEventListener("click", ev=>{ ev.stopPropagation(); focusNoticeEntity(e.guid); });
     card.addEventListener("keydown", ev=>{ if(ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); focusNoticeEntity(e.guid); } });
     const art=document.createElement("div"); art.className="notice-art";
     const k=kindOf(e);
@@ -3944,35 +4442,38 @@ function renderRainbowBanner(){
     el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }
 }
+// Capture and terrain responses can arrive in either order. Always filter
+// from the full current frame so a stale boundary cannot remove new arrivals
+// for good. The weak key lets the frame go as soon as it is replaced.
+const frameEntities=new WeakMap();
+function insideIslandMargin(e,b){
+  const g=e && e.grid_xy;
+  if(!g || g[0]==null || g[1]==null) return true;
+  return g[0]>=b[0]-20 && g[0]<=b[2]+20 && g[1]>=b[1]-20 && g[1]<=b[3]+20;
+}
 function filterOutOfIslandEntities(d){
   // The live table can contain event staging entities far outside the current
   // island (Star Friend / Star Santa). They are not part of the map, and
   // should not appear as stray "玩法设施" markers in empty ocean.
   const b=state.meta && state.meta.island_bounds;
-  if(!Array.isArray(b) || b.length<4) return 0;
-  const margin=20;
-  const before=d.entities ? d.entities.length : 0;
-  d.entities=(d.entities||[]).filter(e=>{
-    const g=e && e.grid_xy;
-    if(!g || g[0]==null || g[1]==null) return true;
-    return g[0]>=b[0]-margin && g[0]<=b[2]+margin && g[1]>=b[1]-margin && g[1]<=b[3]+margin;
-  });
-  return before-d.entities.length;
+  if(!frameEntities.has(d)) frameEntities.set(d,d.entities||[]);
+  const all=frameEntities.get(d);
+  d.entities=Array.isArray(b) && b.length>=4 ? all.filter(e=>insideIslandMargin(e,b)) : all;
+  return all.length-d.entities.length;
 }
-function render(){
+function render(newIsland=false){
   if(!state.data) return;
   const d=state.data, p=d.player||{}, s=d.summary||{}, t=d.timing||{};
   mergeSnowmanParts(d);
   const removedOutOfIsland=filterOutOfIslandEntities(d);
   state.byGuid=new Map((d.entities||[]).map(e=>[e.guid,e]));
-  state.fishGroups=d.fish_groups||[];
-  state.fishInfoByGuid=new Map();
-  for(const fg of state.fishGroups){
-    for(const g of (fg.shadow_guids||[])) if(!state.fishInfoByGuid.has(g)) state.fishInfoByGuid.set(g,fg);
-  }
   const containedInfo=computeContained(d.entities||[]);
   state.contained=containedInfo.set;
   state.containerContents=containedInfo.contents;
+  indexFish(d);
+  if(newIsland){
+    for(const k of Object.keys(kindCountsFrom(d))) if(!HIDDEN_BY_DEFAULT.has(k)) state.enabled.add(k);
+  }
   state.playerDirectory=d.players||{};
   const when=d.captured_at ? new Date(d.captured_at) : null;
   const time=when ? when.toLocaleString("zh-CN",{hour12:false}) : "—";
@@ -4028,7 +4529,7 @@ function applyExtent(){
   if(plan){
     cam.yaw=0; cam.pitch=Math.PI/2; cam.ortho=true;
     if(ot){ ot.checked=true; ot.disabled=true; }
-    if(t3) t3.style.display="none";
+    if(t3) t3.style.display="block";
     if(m3) m3.style.display="block";
   } else {
     if(ot){ ot.disabled=false; ot.checked=false; }
@@ -4075,8 +4576,7 @@ stage.addEventListener("pointerdown", ev=>{
     else if(ev.button===2 || ev.shiftKey) mode="pan";
   }
   if(!mode) return;
-  drag={mode, x:ev.clientX, y:ev.clientY, id:ev.pointerId, button:ev.button, moved:false,
-        pivot: mode==="rotate" ? viewCenterPivot() : null};
+  drag={mode, x:ev.clientX, y:ev.clientY, id:ev.pointerId, button:ev.button, moved:false};
   try{ stage.setPointerCapture(ev.pointerId); }catch(e){}
   ev.preventDefault(); hideTip();
 });
@@ -4088,9 +4588,8 @@ stage.addEventListener("pointermove", ev=>{
   if(drag.mode==="rotate" && !isPlanMode()){
     if(!viewLock) cam.yaw -= dx*0.008;
     cam.pitch = clamp(cam.pitch + dy*0.004, 28*DEG, 82*DEG);
-    keepViewCenterPivot(drag.pivot);
   } else {
-    cam.panX += dx; cam.panY += dy;
+    panTargetByScreen(dx,dy);
   }
   scheduleRedraw();
 });
@@ -4154,7 +4653,7 @@ function navTick(now){
   if(navHeld.has("s")) dy-=pan;
   if(navHeld.has("a")) dx+=pan;
   if(navHeld.has("d")) dx-=pan;
-  if(dx || dy){ cam.panX+=dx; cam.panY+=dy; changed=true; }
+  if(dx || dy){ panTargetByScreen(dx,dy); changed=true; }
   let zoom=1;
   if(navHeld.has("z")) zoom*=Math.exp(1.6*dt);
   if(navHeld.has("x")) zoom/=Math.exp(1.6*dt);
@@ -4284,13 +4783,14 @@ setInterval(syncThemeFromServer,1500);
 const params=new URLSearchParams(location.search);
 if(params.has("yaw")) cam.yaw=Number(params.get("yaw"))*DEG;
 if(params.has("pitch")) cam.pitch=clamp(Number(params.get("pitch"))*DEG,28*DEG,82*DEG);
+
 if(params.get("ortho")==="1"){ cam.ortho=true; if($("orthoToggle")) $("orthoToggle").checked=true; }
 if(params.get("extent")==="plan"){
   state.extent="plan";
   cam.yaw=0; cam.pitch=Math.PI/2; cam.ortho=true;
   $("extentSelect").value="plan";
   const ot=$("orthoToggle"); if(ot){ ot.checked=true; ot.disabled=true; }
-  const t3=$("terrain3d"), m3=$("models3d"); if(t3) t3.style.display="none"; if(m3) m3.style.display="block";
+  const t3=$("terrain3d"), m3=$("models3d"); if(t3) t3.style.display="block"; if(m3) m3.style.display="block";
 }
 
 function selftest(){
@@ -4338,23 +4838,25 @@ function applyTerrainMeta(meta){
   const mapId=String(meta.map_id || ((meta.grid_region||[]).join(",")+"|"+(meta.island_bounds||[]).join(",")));
   const firstMap=state.mapId==null;
   const mapChanged=!firstMap && state.mapId!==mapId;
+  const boundsChanged=String(state.meta?.island_bounds)!==String(meta.island_bounds);
+  const previousNames=state.terrainId===id && !mapChanged && !boundsChanged ? state.fishGroups.map(fishDisplayName) : null;
   state.mapId=mapId;
   state.meta=meta; state.names=meta.names||{}; state.namesByConfig=meta.names_by_config||{};
   state.officialNamesByConfig=meta.official_names_by_config||{}; state.officialNamesByStem=meta.official_names_by_stem||{};
-  if(state.terrainId === id && !mapChanged){ return; }
-  state.terrainId=id;
-  decodeTerrain(meta);
-  if(mapChanged || firstMap){
-    state.selected=null;
-    if(state.data){
-      const counts=kindCountsFrom(state.data);
-      Object.keys(counts).forEach(k=>{ if(!HIDDEN_BY_DEFAULT.has(k)) state.enabled.add(k); });
+  if(previousNames){
+    if(previousNames.some((name,i)=>name!==fishDisplayName(state.fishGroups[i]))){
+      renderBioControls(); renderMap(); renderNotices(); renderRainbowBanner(); renderDetail();
     }
+    return;
   }
+  state.terrainId=id;
+  state.mapKey=null;
+  decodeTerrain(meta);
+  if(mapChanged || firstMap) state.selected=null;
   if(VW){
     if(mapChanged || firstMap) fitForExtent();
     terrainKey=""; drawTerrain(true);
-    if(state.data) render();
+    if(state.data) render(mapChanged || firstMap);
   }
 }
 function initIcons(){
@@ -4381,11 +4883,11 @@ function initStars(){
 function initQuality(){
   fetch("/api/quality?ts="+Date.now(), {cache:"no-store"})
     .then(r=>r.ok?r.json():null)
-    .then(m=>{ if(m){ state.qualityByName=m; if(state.data){ renderMap(); renderNotices(); } } })
+    .then(m=>{ if(m){ state.qualityByName=m; if(state.data){ renderBioControls(); renderMap(); renderNotices(); renderDetail(); } } })
     .catch(()=>{});
   fetch("/api/quality-config?ts="+Date.now(), {cache:"no-store"})
     .then(r=>r.ok?r.json():null)
-    .then(m=>{ if(m){ state.qualityByConfig=m; if(state.data){ renderMap(); renderNotices(); } } })
+    .then(m=>{ if(m){ state.qualityByConfig=m; if(state.data){ renderBioControls(); renderMap(); renderNotices(); renderDetail(); } } })
     .catch(()=>{});
 }
 function updateMonitorUI(){
@@ -4435,8 +4937,10 @@ function applySnapshot(data, refit=false){
     Object.keys(counts).forEach(k=>{ if(!HIDDEN_BY_DEFAULT.has(k)) state.enabled.add(k); });
   }
   mergeSnowmanParts(data);
+  $("welcome").hidden=true;
   state.data=data; state.lastFrame=data.frame;
-  if($("welcome")) $("welcome").hidden=true;
+  // Species and school membership can change without a position change.
+  state.mapKey=null;
   if(first || refit){
     fitForExtent();
     terrainKey="";
@@ -4471,6 +4975,7 @@ initQuality();
 initSiteSprites();
 initModels3D();
 initTerrainGL();
+initRoadTextures();
 renderBioControls();
 // Watchdog for stale tooltips: some window-focus / overlay / synthetic-pointer
 // transitions skip the normal leave events. While a bubble is visible, verify
@@ -4489,8 +4994,6 @@ setInterval(()=>{
   }
 },100);
 refreshMonitorStatus().then(()=>{ loadLatest(true); });
-
-
 
 
 (function(){
@@ -4617,23 +5120,3 @@ refreshMonitorStatus().then(()=>{ loadLatest(true); });
   syncAutoStatus();
   setInterval(syncAutoStatus, 1000);
 })();
-
-
-
-(function(){
-  const overlay=document.getElementById('announcement');
-  if(!overlay) return;
-  const ver=document.getElementById('announceVersion');
-  if(ver) ver.textContent=APP_VERSION;
-  const titleVer=document.getElementById('appTitleVersion');
-  if(titleVer) titleVer.textContent=APP_VERSION;
-  document.title="星布谷地 · 资源地图 "+APP_VERSION;
-  const gh=document.getElementById('announceGithub');
-  if(gh){ gh.href=GITHUB_URL; gh.textContent=GITHUB_URL; }
-  document.body.classList.add('announce-open');
-  const close=()=>{ overlay.classList.add('hidden'); document.body.classList.remove('announce-open'); };
-  const btn=document.getElementById('announceClose');
-  if(btn) btn.addEventListener('click', close);
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape') close(); });
-})();
-

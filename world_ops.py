@@ -39,6 +39,7 @@ SYM = {
     "layers": "<symbol:0xa28d083b55a2399f>",
     "tile": "<symbol:0xa7a97dbba55d8ba7>",
     "overlay": "<symbol:0xfb77c2a60d8fda5f>",
+    "material": "<symbol:0xed51a5002ed7cda1>",
     "height_mgr": "<symbol:0xb4189715df9e51a4>",
     "height_a": "<symbol:0xb4e3743ad9a686b1>",
     "height_b": "<symbol:0xf0064e6c00cb5f3f>",
@@ -372,7 +373,7 @@ def extract_terrain(snap, r):
             except Exception:
                 pass
             extras = {"tile": tile, "heightmap": heightmap}
-            for key, field_key in (("overlay", "overlay"),):
+            for key, field_key in (("overlay", "overlay"), ("material", "material")):
                 try:
                     obj = snap.u64(l2 + fs_l2[SYM[field_key]])
                     extras[key] = read_tarray2d(snap, r, obj)
@@ -386,8 +387,8 @@ def extract_terrain(snap, r):
             except Exception:
                 pass
             names = {"tile": "tile-array.bin", "heightmap": "heightmap-levels.bin",
-                     "overlay": "overlay-array.bin", "height_a": "height-a.bin",
-                     "height_b": "height-b.bin"}
+                     "overlay": "overlay-array.bin", "material": "material-array.bin",
+                     "height_a": "height-a.bin", "height_b": "height-b.bin"}
             for key, obj in extras.items():
                 with open(os.path.join(TERRAIN_DIR, names[key]), "wb") as f:
                     f.write(obj["data"])

@@ -49,4 +49,4 @@
 
 本项目与游戏官方无关联。游戏名称、商标、图像及相关资料归各自权利人所有。图片和资料来源见便携包内的 `ASSET-SOURCES.md`。
 
-仓库根目录的 [LICENSE](LICENSE) 为 GPL-3.0。v2026.12.25 便携包内的 `_internal/README.md` 是旧版源码说明，其中另列 PolyForm Noncommercial 1.0.0，并非本版安装指南。请勿假定仓库许可涵盖全部随包代码和素材；再分发前请核实各部分的授权。
+仓库根目录的 [LICENSE](LICENSE) 为 GPL-3.0，不覆盖上游或第三方内容。资源地图基于 [PetitPlanet Resource Map v1.1.2](https://github.com/WeskNissenFOX/petitplanet-resource-map/tree/v1.1.2)，其原创代码和自制素材适用 [PolyForm Noncommercial 1.0.0](LICENSE-Resource-Map.txt)。游戏素材与衍生模型另见[上游第三方声明](THIRD_PARTY_NOTICES.md)及[万象素材来源](ASSET-SOURCES.md)。本工具仅供非商业使用，再分发前请核实各部分的授权。

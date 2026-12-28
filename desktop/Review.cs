@@ -229,8 +229,60 @@ public partial class Launcher {
         Assert(fake.stops==2,"do not shut down a replacement service");
         Console.WriteLine("PASS: offline startup, manual start/stop, close during capture, process identity");
     }
+    // Measure synchronous typing + WPF layout, not the time spent opening the window.
+    static void MeasureSearch(string label, Grid page, TextBox box, Func<int> count){
+        var size=new Size(1120,640);
+        Action layout=()=>{page.Measure(size);page.Arrange(new Rect(size));page.UpdateLayout();};
+        layout();
+        var samples=new List<double>();
+        var terms=new[]{"菜","菜肴","","水","水果","","鱼","鱼肉","","炒","炒鲜","炒鲜蔬","不存在的菜名",""};
+        for(int i=0;i<3;i++){
+            foreach(string term in terms){
+                var timer=System.Diagnostics.Stopwatch.StartNew();
+                box.Text=term; layout(); timer.Stop();
+                if(i>0)samples.Add(timer.Elapsed.TotalMilliseconds);
+                if(term=="炒鲜蔬")Assert(count()>0,"dish not found");
+                if(term=="不存在的菜名")Assert(count()==0,"unexpected dish");
+            }
+        }
+        samples.Sort();
+        Console.WriteLine("{0}: {1} updates, mean={2:F2} median={3:F2} p95={4:F2} max={5:F2} ms",
+            label,samples.Count,samples.Average(),samples[samples.Count/2],samples[(int)(samples.Count*.95)],samples.Last());
+    }
+    void CheckDishFilters(){
+        var g=new Guide(this,true);Fire(g.B("FindItem"));
+        var box=g.El<TextBox>("Query");var sections=g.El<StackPanel>("Sections");
+        var header=(Button)sections.Children[0];var first=(WrapPanel)sections.Children[1];
+        var target=(Button)first.Children[2];string name=g.Visible[2].Name;
+        Fire(header);Assert(first.Visibility==Visibility.Collapsed,"fold recipe group");
+        box.Text=name;var size=new Size(1120,640);g.Page.Measure(size);g.Page.Arrange(new Rect(size));g.Page.UpdateLayout();
+        Assert(first.Visibility==Visibility.Visible && first.Children[2]==target && target.Visibility==Visibility.Visible,"reuse dish card");
+        Assert(target.TranslatePoint(new Point(),first).X<10,"hidden dishes must not leave gaps");
+        Fire(target);Assert(g.Selected.Name==name,"open filtered dish");g.ToIndex();
+        box.Clear();Assert(first.Visibility==Visibility.Collapsed && g.Visible.SequenceEqual(dishes),"restore groups and order");
+        foreach(string term in new[]{"水果","鱼","烤箱","炒鲜蔬","不存在的菜名",""}){
+            box.Text=term;
+            Assert(g.Visible.SequenceEqual(dishes.Where(e=>e.Description.Contains(term))),"filtered order: "+term);
+            var cards=sections.Children.OfType<WrapPanel>().SelectMany(p=>p.Children.OfType<Button>()).Where(b=>b.Visibility==Visibility.Visible);
+            Assert(cards.Select(b=>((Tile)b.Content).Name).SequenceEqual(g.Visible.Select(e=>e.Name)),"dish controls: "+term);
+        }
+        box.Text="鱼";Fire(g.B("Progress"));Fire((Button)g.El<StackPanel>("Choices").Children[1]);
+        Assert(g.Visible.SequenceEqual(dishes.Where(e=>e.Field("method")=="煮锅" && e.Description.Contains("鱼"))),"utensil and query");
+        box.Text="不存在的菜名";Fire(sections.Children.OfType<StackPanel>().Single().Children.OfType<Button>().Single());
+        Assert(g.Visible.Count==157 && box.Text=="","clear empty state");
+        Console.WriteLine("PASS: recipe reuse, compact layout, folded groups, matching, navigation and reset");
+    }
+    void CheckSearch(){
+        var g=new Guide(this,true);Fire(g.B("FindItem"));
+        MeasureSearch("Recipes",g.Page,g.El<TextBox>("Query"),()=>g.Visible.Count);
+        var hub=new CollectionHub(this);hub.Navigate("全部收藏");
+        MeasureSearch("Global",hub.Frame,hub.GetEl<TextBox>("Query"),()=>hub.Filtered.Count);
+        hub.Stop();
+    }
     public async System.Threading.Tasks.Task Check(){
+        if(Environment.GetEnvironmentVariable("REVIEW_SEARCH")=="1"){CheckSearch();return;}
         await CheckService();
+        CheckDishFilters();
         CheckCollection();
         CheckNeighbors();collection=null;
         Assert(creatures.Count==317 && dishes.Count==157,"catalog");

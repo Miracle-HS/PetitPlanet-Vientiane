@@ -127,6 +127,7 @@ def _terrain_file_valid(path):
     data = _read_json(path)
     return bool(data.get("terrain_id") and data.get("grid_region")
                 and data.get("grid_types_b64") and data.get("grid_heights_b64")
+                and data.get("grid_material_b64")
                 and data.get("grid_overlay_b64"))
 
 
@@ -199,7 +200,18 @@ def _terrain_hash():
     """
     h = hashlib.sha256()
     base = os.path.join(HERE, "state", "terrain-live")
-    for name in ("tile-array.bin", "heightmap-levels.bin", "overlay-array.bin"):
+    # A surface or its variant can change without touching height, tiles
+    # or overlay. Include layer availability as well: a failed read may
+    # leave an old file in the scratch directory. Never hash time or pointers.
+    probe = _read_json(os.path.join(base, "probe.json"))
+    saved = probe.get("saved") or {}
+    shape = []
+    for key in ("tile", "material", "overlay"):
+        desc = saved.get(key) or {}
+        shape.append([desc.get(k) for k in ("width", "height", "stride")])
+    h.update(json.dumps([probe.get("origin_grid"), shape]).encode("ascii"))
+    for name in ("tile-array.bin", "heightmap-levels.bin", "overlay-array.bin",
+                 "material-array.bin"):
         path = os.path.join(base, name)
         if os.path.exists(path):
             h.update(name.encode("ascii"))

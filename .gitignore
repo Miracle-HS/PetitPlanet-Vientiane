@@ -10,5 +10,10 @@ icons/
 icons-hd/
 neighbors/
 tests/
+!/tests/
+/tests/*
+!tests/test_data_update.py
+!tests/test_service_update.py
+!tests/map_update_smoke.js
 # 编辑器工作区文件
 *.code-workspace

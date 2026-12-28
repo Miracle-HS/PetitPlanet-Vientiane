@@ -74,10 +74,12 @@
   <section><h3>资源详情</h3><div id="detailBody" class="empty">点击地图上的标记查看详情。</div></section>
   <section><div class="row"><h3>地图图例</h3><label><input id="legendAllToggle" type="checkbox" checked>全选</label></div><div id="legend">抓取后显示资源种类与数量。</div></section>
   <section><div class="row"><h3>生物筛选</h3><button id="bioReset">重置</button></div>
-    <div id="bioTypes"></div><div id="bioStars"></div><div id="bioQualities"></div><div id="bioUncollected"></div><div id="bioHint"></div>
+    <div id="bioTypes"></div><div id="bioStars"></div><div id="bioQualities"></div><div id="bioUncollected"></div>
+    <div id="bioAltMode" role="group" aria-label="隐藏标记描边"></div><div id="bioHint"></div>
     <label class="row">标记大小 <input type="range" min="40" max="125" id="bioIconScale"><output id="bioIconScaleValue"></output></label></section>
   <section><div class="row"><span>鼠标操作</span><button id="mouseModeToggle" role="switch" aria-checked="false">游戏模式</button></div><p>第三方非官方工具 · 仅限非商业用途</p></section>
 </aside></main>
 <div class="hidden" id="tip"></div><div class="hidden" id="pin"></div>
+<script src="/map-assets/road-palette.js"></script>
 <script src="/map-assets/vendor/three.min.js"></script><script src="/renderer/snapshot_view.js"></script>
 </body></html>
